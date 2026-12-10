@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: macos-26
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     env:
       XCODE_PROJECT: ${{ vars.XCODE_PROJECT || 'DayForge.xcodeproj' }}
@@ -46,7 +46,9 @@ jobs:
       - name: Select Xcode 26.6
         if: steps.gate.outputs.ready == 'true'
         run: |
-          if [ -d /Applications/Xcode_26.6.app ]; then sudo xcode-select -s /Applications/Xcode_26.6.app; fi
+          XC=/Applications/Xcode_26.6.app
+          [ -d "$XC" ] || XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
           xcodebuild -version
 
       - name: Install signing assets
