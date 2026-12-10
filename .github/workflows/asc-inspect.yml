@@ -5,6 +5,9 @@ name: Inspect Apple account
 # without opening the Apple Developer portal. Results appear in the job summary.
 on:
   workflow_dispatch:
+  push:
+    branches: [dmoyes827-cmyk-build-dayforge-app]
+    paths: [.github/workflows/asc-inspect.yml]
 
 permissions:
   contents: read
