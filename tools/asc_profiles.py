@@ -111,18 +111,30 @@ def api(token, method, path, body=None):
         url, data=data, method=method,
         headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            raw = response.read()
-    except urllib.error.HTTPError as error:
-        raw = error.read()
+    attempts = 3 if method == "GET" else 1
+    for attempt in range(attempts):
         try:
-            errors = json.loads(raw).get("errors", [])
-        except ValueError:
-            errors = []
-        detail = "; ".join("%s: %s" % (e.get("code"), e.get("detail") or e.get("title")) for e in errors)
-        raise ApiError(error.code, "%s %s -> %s" % (method, path, detail or raw[:300].decode(errors="replace")))
-    return json.loads(raw) if raw else {}
+            with urllib.request.urlopen(request, timeout=60) as response:
+                raw = response.read()
+            return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as error:
+            raw = error.read()
+            try:
+                errors = json.loads(raw).get("errors", [])
+            except ValueError:
+                errors = []
+            detail = "; ".join("%s: %s" % (e.get("code"), e.get("detail") or e.get("title")) for e in errors)
+            api_error = ApiError(error.code, "%s %s -> %s" % (method, path, detail or raw[:300].decode(errors="replace")))
+            if method == "GET" and error.code in {429, 500, 502, 503, 504} and attempt + 1 < attempts:
+                time.sleep(2 ** attempt)
+                continue
+            raise api_error
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if method == "GET" and attempt + 1 < attempts:
+                time.sleep(2 ** attempt)
+                continue
+            raise ToolError("App Store Connect %s %s failed after %d attempt(s): %s" %
+                            (method, path, attempt + 1, error)) from error
 
 
 def list_all(token, path):
