@@ -277,6 +277,7 @@ class FakeAppStoreConnect:
         self.bundles = {BUNDLE: "bundle-app", BUNDLE + ".widgets": "bundle-widget"}
         self.widget_groups = ["group.com.example.app.widgets"]
         self.profiles, self.created, self.deleted = [], [], []
+        self.list_paths = []
         self.reject_creation = False
         self.counter = 0
 
@@ -291,6 +292,12 @@ class FakeAppStoreConnect:
         })
 
     def list_all(self, token, path):
+        self.list_paths.append(path)
+        if path.startswith("/v1/bundleIds/") and "/profiles?" in path:
+            resource_id = path.split("/")[3]
+            return {"data": [profile for profile in self.profiles
+                             if profile["relationships"]["bundleId"]["data"]["id"] == resource_id],
+                    "included": []}
         if path.startswith("/v1/bundleIds"):
             return {"data": [{"id": i, "type": "bundleIds", "attributes": {"identifier": n}} for n, i in self.bundles.items()],
                     "included": []}
@@ -349,6 +356,12 @@ class EnsureTests(unittest.TestCase):
         self.assertEqual(self.fake.created, [])
         self.assertEqual(self.written("app.mobileprovision")["name"], "App Store")
         self.assertEqual(self.written("widget.mobileprovision")["name"], "Widgets")
+        self.assertIn("filter%5Bidentifier%5D=com.example.app%2Ccom.example.app.widgets",
+                      self.fake.list_paths[0])
+        profile_paths = [path for path in self.fake.list_paths if "/profiles?" in path]
+        self.assertEqual(len(profile_paths), 2)
+        self.assertTrue(any("/bundle-app/profiles?" in path for path in profile_paths))
+        self.assertTrue(any("/bundle-widget/profiles?" in path for path in profile_paths))
 
     def test_regenerates_profiles_when_the_groups_are_not_shared(self):
         self.fake.add_profile(BUNDLE, "App Store", app_entitlements())
