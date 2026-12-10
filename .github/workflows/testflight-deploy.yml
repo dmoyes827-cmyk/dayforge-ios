@@ -71,13 +71,24 @@ jobs:
             UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$RUNNER_TEMP/$2.plist")
             NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/$2.plist")
             TEAM=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" "$RUNNER_TEMP/$2.plist")
+            PROFILE_APPID=$(/usr/libexec/PlistBuddy -c "Print Entitlements:application-identifier" "$RUNNER_TEMP/$2.plist")
+            PROFILE_GROUPS=$(/usr/libexec/PlistBuddy -c "Print Entitlements:com.apple.security.application-groups" "$RUNNER_TEMP/$2.plist" 2>/dev/null || true)
+            echo "Profile $2: name='$NAME' app id='$PROFILE_APPID'"
             if [ "$TEAM" != "$APPLE_TEAM_ID" ]; then echo "::error::Profile $2 team $TEAM does not match $APPLE_TEAM_ID"; exit 1; fi
+            if [ "$PROFILE_APPID" != "$TEAM.$3" ]; then
+              echo "::error::The $2 profile secret holds '$NAME' for $PROFILE_APPID, but it must be a profile for $TEAM.$3. Re-create the secret from the correct file."
+              exit 1
+            fi
+            if ! echo "$PROFILE_GROUPS" | grep -q "group.$APP_BUNDLE_ID"; then
+              echo "::error::Profile '$NAME' does not include the App Group group.$APP_BUNDLE_ID. Add it to the $3 App ID in the Apple Developer portal, then regenerate and re-download the profile."
+              exit 1
+            fi
             cp "$RUNNER_TEMP/$2.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
             echo "${2}_UUID=$UUID" >> "$GITHUB_ENV"
             echo "${2}_NAME=$NAME" >> "$GITHUB_ENV"
           }
-          install_profile "$APP_PROFILE" APP
-          install_profile "$WIDGET_PROFILE" WIDGET
+          install_profile "$APP_PROFILE" APP "$APP_BUNDLE_ID"
+          install_profile "$WIDGET_PROFILE" WIDGET "$APP_BUNDLE_ID.widgets"
 
       - name: Archive
         if: steps.gate.outputs.ready == 'true'
