@@ -6,9 +6,6 @@ name: Check signing profiles
 # the profiles, App Group and iCloud container the build would use.
 on:
   workflow_dispatch:
-  push:
-    branches: [dmoyes827-cmyk-build-dayforge-app]
-    paths: [.github/workflows/check-signing.yml]
 
 permissions:
   contents: read
