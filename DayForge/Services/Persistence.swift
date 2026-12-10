@@ -9,8 +9,7 @@ enum Persistence {
 
     static func make(inMemory: Bool = false) -> ModelContainer {
         if inMemory {
-            return (try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
-                ?? fatalError("Unable to create in-memory store")
+            return memoryContainer()
         }
         // iCloud sync only when the user is signed in; otherwise stay local so the app never fails to launch.
         if FileManager.default.ubiquityIdentityToken != nil,
@@ -20,7 +19,14 @@ enum Persistence {
         if let container = try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none)) {
             return container
         }
-        return (try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
-            ?? fatalError("Unable to create a data store")
+        return memoryContainer()
+    }
+
+    private static func memoryContainer() -> ModelContainer {
+        do {
+            return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
+        } catch {
+            fatalError("Unable to create a data store: \(error)")
+        }
     }
 }
