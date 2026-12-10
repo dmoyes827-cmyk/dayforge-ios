@@ -21,6 +21,7 @@ jobs:
       BUILD_NUMBER_OFFSET: ${{ vars.BUILD_NUMBER_OFFSET || '0' }}
       CERT_P12: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_BASE64 }}
       CERT_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+      # Optional: profiles are fetched from App Store Connect; these are only a fallback
       APP_PROFILE: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
       WIDGET_PROFILE: ${{ secrets.APPLE_WIDGET_PROVISIONING_PROFILE_BASE64 }}
       ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
@@ -33,7 +34,7 @@ jobs:
         id: gate
         run: |
           missing=""
-          for v in CERT_P12 CERT_PASSWORD APP_PROFILE WIDGET_PROFILE ASC_KEY ASC_KEY_ID ASC_ISSUER_ID; do
+          for v in CERT_P12 CERT_PASSWORD ASC_KEY ASC_KEY_ID ASC_ISSUER_ID; do
             if [ -z "${!v}" ]; then missing="$missing $v"; fi
           done
           if [ -n "$missing" ]; then
@@ -64,69 +65,23 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
           security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
 
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          PROFILE_ERRORS=0
-          profile_error() { echo "::error::$1"; PROFILE_ERRORS=1; }
-          # Prints the items of an array entitlement, one per line
-          profile_list() { /usr/libexec/PlistBuddy -c "Print Entitlements:$2" "$1" 2>/dev/null | sed -e '1d;$d' -e 's/^[[:space:]]*//' || true; }
-          install_profile() {
-            # $1 base64 profile, $2 APP or WIDGET (secret it came from), $3 bundle ID it must be for
-            echo "$1" | base64 --decode > "$RUNNER_TEMP/$2.mobileprovision"
-            security cms -D -i "$RUNNER_TEMP/$2.mobileprovision" > "$RUNNER_TEMP/$2.plist"
-            UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$RUNNER_TEMP/$2.plist")
-            NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/$2.plist")
-            TEAM=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" "$RUNNER_TEMP/$2.plist")
-            PROFILE_APPID=$(/usr/libexec/PlistBuddy -c "Print Entitlements:application-identifier" "$RUNNER_TEMP/$2.plist")
-            profile_list "$RUNNER_TEMP/$2.plist" com.apple.security.application-groups > "$RUNNER_TEMP/$2.groups"
-            profile_list "$RUNNER_TEMP/$2.plist" com.apple.developer.icloud-container-identifiers > "$RUNNER_TEMP/$2.containers"
-            echo "Profile from $2 secret: name='$NAME' app id='$PROFILE_APPID'"
-            echo "  app groups: $(tr '\n' ' ' < "$RUNNER_TEMP/$2.groups")"
-            echo "  iCloud containers: $(tr '\n' ' ' < "$RUNNER_TEMP/$2.containers")"
-            if [ "$TEAM" != "$APPLE_TEAM_ID" ]; then
-              profile_error "The $2 profile belongs to team $TEAM, not $APPLE_TEAM_ID."
-            fi
-            if [ "$PROFILE_APPID" != "$APPLE_TEAM_ID.$3" ]; then
-              profile_error "The $2 profile secret holds '$NAME' (for $PROFILE_APPID) but it must be a profile for $APPLE_TEAM_ID.$3. Download the right .mobileprovision, re-encode it and update the secret."
-            fi
-            if [ ! -s "$RUNNER_TEMP/$2.groups" ]; then
-              profile_error "Profile '$NAME' has no App Group. Enable App Groups on App ID $3 and tick the group, then edit and re-download the profile."
-            fi
-            if [ "$2" = "APP" ]; then
-              if [ ! -s "$RUNNER_TEMP/$2.containers" ]; then
-                profile_error "Profile '$NAME' has no iCloud container. Enable iCloud (CloudKit) on App ID $3 and tick the container, then edit and re-download the profile."
-              fi
-              if ! /usr/libexec/PlistBuddy -c "Print Entitlements:aps-environment" "$RUNNER_TEMP/$2.plist" > /dev/null 2>&1; then
-                profile_error "Profile '$NAME' is missing Push Notifications. Enable Push Notifications on App ID $3, then edit and re-download the profile."
-              fi
-            fi
-            cp "$RUNNER_TEMP/$2.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
-            echo "${2}_UUID=$UUID" >> "$GITHUB_ENV"
-            echo "${2}_NAME=$NAME" >> "$GITHUB_ENV"
-          }
-          install_profile "$APP_PROFILE" APP "$APP_BUNDLE_ID"
-          install_profile "$WIDGET_PROFILE" WIDGET "$APP_BUNDLE_ID.widgets"
+          echo "Signing identities in the keychain:"
+          security find-identity -p codesigning "$KEYCHAIN"
+          # SHA-1 of the certificate in the p12, to match it against the certificates inside provisioning profiles
+          CERT_SHA1=$(security find-identity -p codesigning "$KEYCHAIN" | sed -n 's/^[[:space:]]*[0-9]*)[[:space:]]*\([0-9A-Fa-f]\{40\}\).*/\1/p' | paste -sd, -)
 
-          # The app and widget must use one App Group; build with whichever group the two profiles share
-          sort "$RUNNER_TEMP/APP.groups" > "$RUNNER_TEMP/APP.groups.sorted"
-          sort "$RUNNER_TEMP/WIDGET.groups" > "$RUNNER_TEMP/WIDGET.groups.sorted"
-          SHARED_GROUPS=$(comm -12 "$RUNNER_TEMP/APP.groups.sorted" "$RUNNER_TEMP/WIDGET.groups.sorted")
-          if echo "$SHARED_GROUPS" | grep -qxF "group.$APP_BUNDLE_ID"; then
-            SELECTED_GROUP="group.$APP_BUNDLE_ID"
-          else
-            SELECTED_GROUP=$(echo "$SHARED_GROUPS" | head -n 1)
+          # Find (or create) the App Store profiles through the App Store Connect API key
+          PROFILE_DIR="$RUNNER_TEMP/profiles"
+          mkdir -p "$PROFILE_DIR"
+          if ! python3 tools/asc_profiles.py ensure --bundle-id "$APP_BUNDLE_ID" --team-id "$APPLE_TEAM_ID" \
+              --cert-sha1 "$CERT_SHA1" --out "$PROFILE_DIR"; then
+            if [ -z "$APP_PROFILE" ] || [ -z "$WIDGET_PROFILE" ]; then exit 1; fi
+            echo "::warning::Could not get provisioning profiles from App Store Connect; trying the profile secrets instead."
+            echo "$APP_PROFILE" | base64 --decode > "$PROFILE_DIR/app.mobileprovision"
+            echo "$WIDGET_PROFILE" | base64 --decode > "$PROFILE_DIR/widget.mobileprovision"
           fi
-          if [ -z "$SELECTED_GROUP" ] && [ -s "$RUNNER_TEMP/APP.groups" ] && [ -s "$RUNNER_TEMP/WIDGET.groups" ]; then
-            profile_error "The app and widget profiles share no App Group (app: $(tr '\n' ' ' < "$RUNNER_TEMP/APP.groups"); widget: $(tr '\n' ' ' < "$RUNNER_TEMP/WIDGET.groups")). Tick the same group on both App IDs, then edit and re-download both profiles."
-          fi
-          if grep -qxF "iCloud.$APP_BUNDLE_ID" "$RUNNER_TEMP/APP.containers"; then
-            SELECTED_CONTAINER="iCloud.$APP_BUNDLE_ID"
-          else
-            SELECTED_CONTAINER=$(head -n 1 "$RUNNER_TEMP/APP.containers")
-          fi
-          if [ "$PROFILE_ERRORS" != 0 ]; then exit 1; fi
-          echo "Building with App Group '$SELECTED_GROUP' and iCloud container '$SELECTED_CONTAINER'"
-          echo "DAYFORGE_APP_GROUP=$SELECTED_GROUP" >> "$GITHUB_ENV"
-          echo "DAYFORGE_ICLOUD_CONTAINER=$SELECTED_CONTAINER" >> "$GITHUB_ENV"
+          # Validates both profiles, installs them for Xcode and exports their UUIDs, App Group and iCloud container
+          python3 tools/asc_profiles.py install --bundle-id "$APP_BUNDLE_ID" --team-id "$APPLE_TEAM_ID" --dir "$PROFILE_DIR"
 
       - name: Archive
         if: steps.gate.outputs.ready == 'true'
@@ -139,6 +94,7 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             DAYFORGE_BUNDLE_ID="$APP_BUNDLE_ID" \
             DAYFORGE_APP_GROUP="$DAYFORGE_APP_GROUP" \
+            DAYFORGE_WIDGET_GROUP="$DAYFORGE_WIDGET_GROUP" \
             DAYFORGE_ICLOUD_CONTAINER="$DAYFORGE_ICLOUD_CONTAINER" \
             DAYFORGE_APP_PROFILE="$APP_UUID" \
             DAYFORGE_WIDGET_PROFILE="$WIDGET_UUID" \
@@ -171,4 +127,5 @@ jobs:
         if: always() && steps.gate.outputs.ready == 'true'
         run: |
           security delete-keychain "$RUNNER_TEMP/build.keychain-db" || true
-          rm -rf "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP"/*.p12 "$RUNNER_TEMP"/*.mobileprovision
+          rm -rf "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP/profiles" "$RUNNER_TEMP"/*.p12
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles"/*.mobileprovision

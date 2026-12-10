@@ -503,7 +503,7 @@ def cmd_ensure(token, bundle_id, team_id, cert_sha1, out_dir):
         try:
             chosen[label] = ensure_profile(token, report, profiles, bundles, certificates, identifier, team_id, full,
                                            cert_hashes, ci_name)
-        except ToolError as error:
+        except (ToolError, ApiError) as error:
             failures.append(str(error))
 
     if len(chosen) == 2 and cert_hashes:

@@ -33,10 +33,21 @@ class ConfigTests(unittest.TestCase):
 
     def test_icon_is_1024_png(self):
         icon = ROOT / "DayForge/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
-        header = icon.read_bytes()[:24]
+        header = icon.read_bytes()[:26]
         self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual(int.from_bytes(header[16:20], "big"), 1024)
         self.assertEqual(int.from_bytes(header[20:24], "big"), 1024)
+        # App Store Connect rejects icons with an alpha channel (colour types 4 and 6)
+        self.assertNotIn(header[25], (4, 6))
+
+    def test_signing_settings_flow_from_profiles_to_the_build(self):
+        workflow = (ROOT / ".github/workflows/testflight-deploy.yml").read_text()
+        project = (ROOT / "project.yml").read_text()
+        self.assertIn("tools/asc_profiles.py ensure", workflow)
+        self.assertIn("tools/asc_profiles.py install", workflow)
+        for name in ["DAYFORGE_APP_GROUP", "DAYFORGE_WIDGET_GROUP", "DAYFORGE_ICLOUD_CONTAINER"]:
+            self.assertIn('%s="$%s"' % (name, name), workflow)
+            self.assertIn("    %s:" % name, project)
 
     def test_privacy_manifests_exist(self):
         for path in ["DayForge/PrivacyInfo.xcprivacy", "DayForgeWidgets/PrivacyInfo.xcprivacy"]:

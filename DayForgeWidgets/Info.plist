@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>DFAppGroup</key>
-	<string>$(DAYFORGE_APP_GROUP)</string>
+	<string>$(DAYFORGE_WIDGET_GROUP)</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>
