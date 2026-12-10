@@ -1,0 +1,24 @@
+name: Inspect Apple account
+
+# Read-only. Lists the App IDs, capabilities, provisioning profiles, certificates and
+# App Store Connect app record the API key can see, so signing problems can be diagnosed
+# without opening the Apple Developer portal. Results appear in the job summary.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Inspect App Store Connect
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
+        run: python3 tools/asc_profiles.py inspect --bundle-id "$APP_BUNDLE_ID"

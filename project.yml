@@ -9,6 +9,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     DAYFORGE_BUNDLE_ID: com.dmoyes.dayforge
+    DAYFORGE_APP_GROUP: group.$(DAYFORGE_BUNDLE_ID)
+    DAYFORGE_ICLOUD_CONTAINER: iCloud.$(DAYFORGE_BUNDLE_ID)
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: KT3DHHDP8A
@@ -44,7 +46,7 @@ targets:
         CFBundleDisplayName: DayForge
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        DFAppGroup: group.$(DAYFORGE_BUNDLE_ID)
+        DFAppGroup: $(DAYFORGE_APP_GROUP)
         ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         NSSupportsLiveActivities: true
@@ -66,9 +68,9 @@ targets:
       path: DayForge/DayForge.entitlements
       properties:
         aps-environment: production
-        com.apple.developer.icloud-container-identifiers: [iCloud.$(DAYFORGE_BUNDLE_ID)]
+        com.apple.developer.icloud-container-identifiers: [$(DAYFORGE_ICLOUD_CONTAINER)]
         com.apple.developer.icloud-services: [CloudKit]
-        com.apple.security.application-groups: [group.$(DAYFORGE_BUNDLE_ID)]
+        com.apple.security.application-groups: [$(DAYFORGE_APP_GROUP)]
   DayForgeWidgets:
     type: app-extension
     platform: iOS
@@ -93,13 +95,13 @@ targets:
         CFBundleDisplayName: DayForge
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        DFAppGroup: group.$(DAYFORGE_BUNDLE_ID)
+        DFAppGroup: $(DAYFORGE_APP_GROUP)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
       path: DayForgeWidgets/DayForgeWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.$(DAYFORGE_BUNDLE_ID)]
+        com.apple.security.application-groups: [$(DAYFORGE_APP_GROUP)]
   DayForgeTests:
     type: bundle.unit-test
     platform: iOS

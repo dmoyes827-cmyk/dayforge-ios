@@ -77,23 +77,23 @@ jobs:
             NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/$2.plist")
             TEAM=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" "$RUNNER_TEMP/$2.plist")
             PROFILE_APPID=$(/usr/libexec/PlistBuddy -c "Print Entitlements:application-identifier" "$RUNNER_TEMP/$2.plist")
-            PROFILE_GROUPS=$(profile_list "$RUNNER_TEMP/$2.plist" com.apple.security.application-groups)
-            PROFILE_CONTAINERS=$(profile_list "$RUNNER_TEMP/$2.plist" com.apple.developer.icloud-container-identifiers)
+            profile_list "$RUNNER_TEMP/$2.plist" com.apple.security.application-groups > "$RUNNER_TEMP/$2.groups"
+            profile_list "$RUNNER_TEMP/$2.plist" com.apple.developer.icloud-container-identifiers > "$RUNNER_TEMP/$2.containers"
             echo "Profile from $2 secret: name='$NAME' app id='$PROFILE_APPID'"
-            echo "  app groups: $(echo "$PROFILE_GROUPS" | tr '\n' ' ')"
-            echo "  iCloud containers: $(echo "$PROFILE_CONTAINERS" | tr '\n' ' ')"
+            echo "  app groups: $(tr '\n' ' ' < "$RUNNER_TEMP/$2.groups")"
+            echo "  iCloud containers: $(tr '\n' ' ' < "$RUNNER_TEMP/$2.containers")"
             if [ "$TEAM" != "$APPLE_TEAM_ID" ]; then
               profile_error "The $2 profile belongs to team $TEAM, not $APPLE_TEAM_ID."
             fi
             if [ "$PROFILE_APPID" != "$APPLE_TEAM_ID.$3" ]; then
               profile_error "The $2 profile secret holds '$NAME' (for $PROFILE_APPID) but it must be a profile for $APPLE_TEAM_ID.$3. Download the right .mobileprovision, re-encode it and update the secret."
             fi
-            if ! echo "$PROFILE_GROUPS" | grep -qxF "group.$APP_BUNDLE_ID"; then
-              profile_error "Profile '$NAME' must contain the App Group group.$APP_BUNDLE_ID exactly but has [$(echo "$PROFILE_GROUPS" | tr '\n' ' ')]. Enable App Groups on App ID $3 and tick that group, then edit and re-download the profile."
+            if [ ! -s "$RUNNER_TEMP/$2.groups" ]; then
+              profile_error "Profile '$NAME' has no App Group. Enable App Groups on App ID $3 and tick the group, then edit and re-download the profile."
             fi
             if [ "$2" = "APP" ]; then
-              if ! echo "$PROFILE_CONTAINERS" | grep -qxF "iCloud.$APP_BUNDLE_ID"; then
-                profile_error "Profile '$NAME' must contain the iCloud container iCloud.$APP_BUNDLE_ID but has [$(echo "$PROFILE_CONTAINERS" | tr '\n' ' ')]. Enable iCloud (CloudKit) on App ID $3 and tick that container, then edit and re-download the profile."
+              if [ ! -s "$RUNNER_TEMP/$2.containers" ]; then
+                profile_error "Profile '$NAME' has no iCloud container. Enable iCloud (CloudKit) on App ID $3 and tick the container, then edit and re-download the profile."
               fi
               if ! /usr/libexec/PlistBuddy -c "Print Entitlements:aps-environment" "$RUNNER_TEMP/$2.plist" > /dev/null 2>&1; then
                 profile_error "Profile '$NAME' is missing Push Notifications. Enable Push Notifications on App ID $3, then edit and re-download the profile."
@@ -105,7 +105,28 @@ jobs:
           }
           install_profile "$APP_PROFILE" APP "$APP_BUNDLE_ID"
           install_profile "$WIDGET_PROFILE" WIDGET "$APP_BUNDLE_ID.widgets"
+
+          # The app and widget must use one App Group; build with whichever group the two profiles share
+          sort "$RUNNER_TEMP/APP.groups" > "$RUNNER_TEMP/APP.groups.sorted"
+          sort "$RUNNER_TEMP/WIDGET.groups" > "$RUNNER_TEMP/WIDGET.groups.sorted"
+          SHARED_GROUPS=$(comm -12 "$RUNNER_TEMP/APP.groups.sorted" "$RUNNER_TEMP/WIDGET.groups.sorted")
+          if echo "$SHARED_GROUPS" | grep -qxF "group.$APP_BUNDLE_ID"; then
+            SELECTED_GROUP="group.$APP_BUNDLE_ID"
+          else
+            SELECTED_GROUP=$(echo "$SHARED_GROUPS" | head -n 1)
+          fi
+          if [ -z "$SELECTED_GROUP" ] && [ -s "$RUNNER_TEMP/APP.groups" ] && [ -s "$RUNNER_TEMP/WIDGET.groups" ]; then
+            profile_error "The app and widget profiles share no App Group (app: $(tr '\n' ' ' < "$RUNNER_TEMP/APP.groups"); widget: $(tr '\n' ' ' < "$RUNNER_TEMP/WIDGET.groups")). Tick the same group on both App IDs, then edit and re-download both profiles."
+          fi
+          if grep -qxF "iCloud.$APP_BUNDLE_ID" "$RUNNER_TEMP/APP.containers"; then
+            SELECTED_CONTAINER="iCloud.$APP_BUNDLE_ID"
+          else
+            SELECTED_CONTAINER=$(head -n 1 "$RUNNER_TEMP/APP.containers")
+          fi
           if [ "$PROFILE_ERRORS" != 0 ]; then exit 1; fi
+          echo "Building with App Group '$SELECTED_GROUP' and iCloud container '$SELECTED_CONTAINER'"
+          echo "DAYFORGE_APP_GROUP=$SELECTED_GROUP" >> "$GITHUB_ENV"
+          echo "DAYFORGE_ICLOUD_CONTAINER=$SELECTED_CONTAINER" >> "$GITHUB_ENV"
 
       - name: Archive
         if: steps.gate.outputs.ready == 'true'
@@ -117,6 +138,8 @@ jobs:
             -archivePath "$RUNNER_TEMP/DayForge.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             DAYFORGE_BUNDLE_ID="$APP_BUNDLE_ID" \
+            DAYFORGE_APP_GROUP="$DAYFORGE_APP_GROUP" \
+            DAYFORGE_ICLOUD_CONTAINER="$DAYFORGE_ICLOUD_CONTAINER" \
             DAYFORGE_APP_PROFILE="$APP_UUID" \
             DAYFORGE_WIDGET_PROFILE="$WIDGET_UUID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
