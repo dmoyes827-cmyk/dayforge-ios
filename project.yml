@@ -29,7 +29,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(DAYFORGE_BUNDLE_ID)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
       configs:
         Debug:
@@ -57,11 +57,6 @@ targets:
           UIColorName: LaunchBackground
         UIBackgroundModes: [remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UISupportedInterfaceOrientations~ipad:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationPortraitUpsideDown
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
         NSCalendarsFullAccessUsageDescription: DayForge reads your calendar to show today's meetings and plan your tasks around them, and writes planned focus blocks only when you ask.
         NSMicrophoneUsageDescription: DayForge uses the microphone so you can speak tasks, reminders and invoice drafts.
         NSSpeechRecognitionUsageDescription: DayForge turns your voice notes into tasks and reminders. Recognition runs on your device when supported.
@@ -81,7 +76,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DAYFORGE_BUNDLE_ID).widgets
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
       configs:
         Debug:
@@ -113,6 +108,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DAYFORGE_BUNDLE_ID).tests
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Automatic
 schemes:

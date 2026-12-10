@@ -5,6 +5,8 @@ struct PaywallView: View {
     var highlight: Feature?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var store: StoreManager
     @State private var selectedTier: Tier = .pro
     @State private var yearly = true
@@ -19,6 +21,33 @@ struct PaywallView: View {
 
     private var features: [Feature] { Feature.allCases.filter { $0.requiredTier <= selectedTier } }
 
+    private var ownsSelectedTier: Bool { store.tier >= selectedTier && store.developerOverrideTier == nil }
+
+    /// Share saved by paying yearly instead of twelve monthly payments, once both prices have loaded.
+    private var yearlySavingsPercent: Int? {
+        guard let monthly = store.product(ProductID.proMonthly),
+              let annual = store.product(ProductID.proYearly) else { return nil }
+        let full: Decimal = monthly.price * 12
+        guard full > 0 else { return nil }
+        let saved: Decimal = (full - annual.price) / full * 100
+        let percent = NSDecimalNumber(decimal: saved).intValue
+        return percent > 0 ? percent : nil
+    }
+
+    private var yearlyPerMonth: String? {
+        guard let annual = store.product(ProductID.proYearly) else { return nil }
+        return annual.priceFormatStyle.format(annual.price / 12)
+    }
+
+    private var yearlyLabel: String {
+        if let percent = yearlySavingsPercent { return "Yearly · save \(percent)%" }
+        return "Yearly"
+    }
+
+    private var billingCaption: String {
+        "\(priceLine(selectedTier)) · renews automatically · cancel anytime"
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -29,17 +58,23 @@ struct PaywallView: View {
                         tierPicker
                         if selectedTier == .pro { billingToggle }
                         featureList
-                        buyButton
+                        trustLine
                         addOns
                         if store.developerOverrideAvailable { developerCard }
                         footer
                     }
                     .padding(.horizontal, 18)
-                    .padding(.bottom, 32)
+                    .padding(.bottom, 24)
                 }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { checkoutBar }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.accessibilityLabel("Close") }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Close")
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .alert("Purchase", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
@@ -53,25 +88,62 @@ struct PaywallView: View {
         }
     }
 
+    // MARK: Hero
+
     private var hero: some View {
         VStack(spacing: 10) {
-            Image(systemName: "flame.fill")
-                .font(.system(size: 54, weight: .bold))
-                .foregroundStyle(theme.gradient)
-                .symbolEffect(.pulse)
-                .scaleEffect(appeared ? 1 : 0.6)
+            ZStack {
+                halo
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 54, weight: .bold))
+                    .foregroundStyle(theme.gradient)
+                    .symbolEffect(.pulse, isActive: !reduceMotion)
+                    .scaleEffect(appeared ? 1 : 0.6)
+                    .accessibilityHidden(true)
+            }
+            .frame(height: 120)
             Text(store.tier == .free ? "Run your day on autopilot" : "You're on \(store.tier.title)")
-                .font(.largeTitle.weight(.heavy)).multilineTextAlignment(.center)
+                .font(.largeTitle.weight(.heavy))
+                .fontDesign(.rounded)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text(highlight.map { "\($0.title) is part of \($0.requiredTier.title)." } ?? "AI planning, voice capture, widgets and a client CRM that never sleeps.")
-                .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
         }
-        .padding(.top, 8)
+        .padding(.top, 4)
     }
 
+    /// A slowly turning wash of theme colour behind the flame.
+    private var halo: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: reduceMotion)) { timeline in
+            let seconds: Double = timeline.date.timeIntervalSinceReferenceDate
+            let turn: Double = reduceMotion ? 0 : seconds.truncatingRemainder(dividingBy: 16) / 16
+            Circle()
+                .fill(AngularGradient(colors: [theme.accent, theme.accent2, theme.accent.opacity(0.15), theme.accent2, theme.accent],
+                                      center: .center))
+                .frame(width: 110, height: 110)
+                .blur(radius: 26)
+                .opacity(0.6)
+                .rotationEffect(.degrees(turn * 360))
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Plans
+
+    @ViewBuilder
     private var tierPicker: some View {
-        HStack(spacing: 12) {
-            tierCard(.pro, price: priceLine(.pro), blurb: "For solo operators")
-            tierCard(.business, price: priceLine(.business), blurb: "CRM, invoices, teams")
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 12) {
+                tierCard(.pro, blurb: "For solo operators")
+                tierCard(.business, blurb: "CRM, invoices, teams")
+            }
+        } else {
+            HStack(spacing: 12) {
+                tierCard(.pro, blurb: "For solo operators")
+                tierCard(.business, blurb: "CRM, invoices, teams")
+            }
         }
     }
 
@@ -84,25 +156,43 @@ struct PaywallView: View {
         }
     }
 
-    private func tierCard(_ tier: Tier, price: String, blurb: String) -> some View {
+    private func tierCard(_ tier: Tier, blurb: String) -> some View {
         let on = selectedTier == tier
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let showsSaving = tier == .pro && yearly && yearlySavingsPercent != nil
+        var detail = blurb
+        if tier == .pro && yearly, let perMonth = yearlyPerMonth { detail = "\(perMonth)/mo billed yearly" }
         return Button {
-            Haptics.tap()
+            Haptics.select()
             withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { selectedTier = tier }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(tier.title).font(.title3.weight(.heavy))
-                    Spacer()
+                HStack(spacing: 6) {
+                    Text(tier.title).font(.title3.weight(.heavy)).fontDesign(.rounded)
                     if store.tier == tier { Image(systemName: "checkmark.seal.fill").foregroundStyle(theme.accent) }
+                    Spacer(minLength: 0)
+                    Image(systemName: on ? "largecircle.fill.circle" : "circle")
+                        .foregroundStyle(on ? theme.accent : Color.secondary)
+                        .accessibilityHidden(true)
                 }
-                Text(price).font(.headline).foregroundStyle(on ? theme.accent : .primary)
-                Text(blurb).font(.caption).foregroundStyle(.secondary)
+                Text(priceLine(tier)).font(.headline)
+                Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.clear), lineWidth: 2.5))
+            .background(.regularMaterial, in: shape)
+            .overlay(shape.strokeBorder(on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.primary.opacity(0.08)), lineWidth: on ? 2.5 : 1))
+            .overlay(alignment: .top) {
+                if showsSaving, let percent = yearlySavingsPercent {
+                    Text("SAVE \(percent)%")
+                        .font(.caption2.weight(.heavy))
+                        .foregroundStyle(theme.onAccent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(theme.gradient, in: Capsule())
+                        .offset(y: -10)
+                }
+            }
             .scaleEffect(on ? 1.02 : 1)
         }
         .buttonStyle(.plain)
@@ -112,45 +202,98 @@ struct PaywallView: View {
     private var billingToggle: some View {
         Picker("Billing", selection: $yearly) {
             Text("Monthly").tag(false)
-            Text("Yearly · save 33%").tag(true)
+            Text(yearlyLabel).tag(true)
         }
         .pickerStyle(.segmented)
     }
 
+    // MARK: Features
+
     private var featureList: some View {
         Card {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(features) { feature in
-                    HStack(spacing: 12) {
-                        Image(systemName: feature.symbol).foregroundStyle(theme.gradient).frame(width: 28)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(feature.title).font(.subheadline.weight(feature == highlight ? .heavy : .semibold))
-                            Text(feature.detail).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if feature == highlight { Image(systemName: "star.fill").foregroundStyle(theme.accent) }
-                    }
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(Array(features.enumerated()), id: \.element.id) { index, feature in
+                    featureRow(feature).staggered(index)
                 }
             }
         }
     }
 
+    private func featureRow(_ feature: Feature) -> some View {
+        let isHighlight = feature == highlight
+        return HStack(spacing: 12) {
+            Image(systemName: feature.symbol)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(theme.onAccent)
+                .frame(width: 30, height: 30)
+                .background(theme.gradient, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(feature.title).font(.subheadline.weight(isHighlight ? .heavy : .semibold))
+                Text(feature.detail).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            if isHighlight {
+                Image(systemName: "star.fill").foregroundStyle(theme.accent)
+                    .accessibilityLabel("The feature you tapped")
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var trustLine: some View {
+        Label("On-device AI · Syncs with iCloud · Cancel anytime", systemImage: "lock.shield.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+    }
+
+    // MARK: Checkout
+
+    private var checkoutBar: some View {
+        VStack(spacing: 8) {
+            buyButton
+            if !ownsSelectedTier {
+                Text(billingCaption)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
+        .background(.regularMaterial)
+        .overlay(alignment: .top) { Divider() }
+    }
+
     @ViewBuilder
     private var buyButton: some View {
-        if store.tier >= selectedTier && store.developerOverrideTier == nil {
-            Label("You have \(store.tier.title)", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(theme.accent)
+        if ownsSelectedTier {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+                Text("You have \(store.tier.title)").foregroundStyle(.primary)
+            }
+            .font(.headline)
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
         } else {
             Button {
                 guard let product = selectedProduct else { store.errorMessage = "Products are still loading. Try again in a moment."; return }
                 Haptics.thud()
                 Task { await store.purchase(product); if store.tier >= selectedTier { dismiss() } }
             } label: {
-                if store.isLoading { ProgressView().tint(.white) } else { Text("Continue with \(selectedTier.title)") }
+                if store.isLoading { ProgressView().tint(theme.onAccent) } else { Text("Continue with \(selectedTier.title)") }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(store.isLoading)
+            .capsuleShimmer(active: !store.isLoading)
+            .accessibilityLabel(store.isLoading ? "Loading prices" : "Continue with \(selectedTier.title)")
         }
     }
+
+    // MARK: Add-ons
 
     private var addOns: some View {
         VStack(spacing: 10) {
@@ -172,13 +315,17 @@ struct PaywallView: View {
                 Spacer()
                 if owned {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                        .accessibilityLabel("Owned")
                 } else if let product = store.product(id) {
                     Button(product.displayPrice) { Haptics.tap(); Task { await store.purchase(product) } }
-                        .buttonStyle(.borderedProminent).tint(theme.accent)
+                        .buttonStyle(ChipButtonStyle())
+                        .accessibilityLabel("Buy \(title) for \(product.displayPrice)")
                 }
             }
         }
     }
+
+    // MARK: Developer + footer
 
     private var developerCard: some View {
         Card {
