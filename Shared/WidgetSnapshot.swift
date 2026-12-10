@@ -31,7 +31,7 @@ struct WidgetSnapshot: Codable, Equatable {
     static let storageKey = "dayforge.widgetSnapshot.v1"
 
     static var appGroupID: String {
-        (Bundle.main.object(forInfoDictionaryKey: "DFAppGroup") as? String) ?? "group.com.dayforge.app"
+        (Bundle.main.object(forInfoDictionaryKey: "DFAppGroup") as? String) ?? "group.com.dmoyes.dayforge"
     }
 
     private static var defaults: UserDefaults? { UserDefaults(suiteName: appGroupID) }

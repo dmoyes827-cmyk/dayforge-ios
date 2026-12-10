@@ -33,7 +33,7 @@ Repository **variables**:
 
 | Name | Value |
 |---|---|
-| `APP_BUNDLE_ID` | `com.dayforge.app` |
+| `APP_BUNDLE_ID` | `com.dmoyes.dayforge` |
 | `APPLE_TEAM_ID` | `KT3DHHDP8A` |
 | `XCODE_PROJECT` | `DayForge.xcodeproj` (optional) |
 | `XCODE_SCHEME` | `DayForge` (optional) |
@@ -45,8 +45,8 @@ Repository **secrets**:
 |---|---|
 | `APPLE_DISTRIBUTION_CERTIFICATE_BASE64` | Apple Distribution `.p12`, base64 (same as PodFind) |
 | `APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD` | Its password (same as PodFind) |
-| `APPLE_PROVISIONING_PROFILE_BASE64` | App Store profile for `com.dayforge.app`, base64 |
-| `APPLE_WIDGET_PROVISIONING_PROFILE_BASE64` | App Store profile for `com.dayforge.app.widgets`, base64 |
+| `APPLE_PROVISIONING_PROFILE_BASE64` | App Store profile for `com.dmoyes.dayforge`, base64 |
+| `APPLE_WIDGET_PROVISIONING_PROFILE_BASE64` | App Store profile for `com.dmoyes.dayforge.widgets`, base64 |
 | `APP_STORE_CONNECT_API_KEY_BASE64` | `.p8` API key, base64 (same as PodFind) |
 | `APP_STORE_CONNECT_KEY_ID` | Key ID (same as PodFind) |
 | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID (same as PodFind) |
@@ -55,8 +55,8 @@ If any are missing, the TestFlight workflow skips with a warning instead of fail
 
 ## Apple Developer setup
 
-- App IDs `com.dayforge.app` and `com.dayforge.app.widgets`.
-- On the app ID enable **iCloud (CloudKit)** with container `iCloud.com.dayforge.app`, **App Groups** `group.com.dayforge.app`, and **Push Notifications**. The widget ID needs the same App Group.
+- App IDs `com.dmoyes.dayforge` and `com.dmoyes.dayforge.widgets`.
+- On the app ID enable **iCloud (CloudKit)** with container `iCloud.com.dmoyes.dayforge`, **App Groups** `group.com.dmoyes.dayforge`, and **Push Notifications**. The widget ID needs the same App Group.
 - Subscription group "DayForge Plans" and products: `com.dayforge.pro.monthly`, `com.dayforge.pro.yearly`, `com.dayforge.business.monthly`, `com.dayforge.addon.themes`, `com.dayforge.addon.templates`, `com.dayforge.addon.aiboost10`.
 
 ## Regenerating the project and icon

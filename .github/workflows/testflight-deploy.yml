@@ -16,7 +16,7 @@ jobs:
     env:
       XCODE_PROJECT: ${{ vars.XCODE_PROJECT || 'DayForge.xcodeproj' }}
       XCODE_SCHEME: ${{ vars.XCODE_SCHEME || 'DayForge' }}
-      APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dayforge.app' }}
+      APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || 'KT3DHHDP8A' }}
       BUILD_NUMBER_OFFSET: ${{ vars.BUILD_NUMBER_OFFSET || '0' }}
       CERT_P12: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_BASE64 }}
