@@ -67,6 +67,8 @@ jobs:
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           PROFILE_ERRORS=0
           profile_error() { echo "::error::$1"; PROFILE_ERRORS=1; }
+          # Prints the items of an array entitlement, one per line
+          profile_list() { /usr/libexec/PlistBuddy -c "Print Entitlements:$2" "$1" 2>/dev/null | sed -e '1d;$d' -e 's/^[[:space:]]*//' || true; }
           install_profile() {
             # $1 base64 profile, $2 APP or WIDGET (secret it came from), $3 bundle ID it must be for
             echo "$1" | base64 --decode > "$RUNNER_TEMP/$2.mobileprovision"
@@ -75,22 +77,25 @@ jobs:
             NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/$2.plist")
             TEAM=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" "$RUNNER_TEMP/$2.plist")
             PROFILE_APPID=$(/usr/libexec/PlistBuddy -c "Print Entitlements:application-identifier" "$RUNNER_TEMP/$2.plist")
-            ENTITLEMENTS=$(/usr/libexec/PlistBuddy -c "Print Entitlements" "$RUNNER_TEMP/$2.plist" 2>/dev/null || true)
+            PROFILE_GROUPS=$(profile_list "$RUNNER_TEMP/$2.plist" com.apple.security.application-groups)
+            PROFILE_CONTAINERS=$(profile_list "$RUNNER_TEMP/$2.plist" com.apple.developer.icloud-container-identifiers)
             echo "Profile from $2 secret: name='$NAME' app id='$PROFILE_APPID'"
+            echo "  app groups: $(echo "$PROFILE_GROUPS" | tr '\n' ' ')"
+            echo "  iCloud containers: $(echo "$PROFILE_CONTAINERS" | tr '\n' ' ')"
             if [ "$TEAM" != "$APPLE_TEAM_ID" ]; then
               profile_error "The $2 profile belongs to team $TEAM, not $APPLE_TEAM_ID."
             fi
             if [ "$PROFILE_APPID" != "$APPLE_TEAM_ID.$3" ]; then
               profile_error "The $2 profile secret holds '$NAME' (for $PROFILE_APPID) but it must be a profile for $APPLE_TEAM_ID.$3. Download the right .mobileprovision, re-encode it and update the secret."
             fi
-            if ! echo "$ENTITLEMENTS" | grep -qF "group.$APP_BUNDLE_ID"; then
-              profile_error "Profile '$NAME' is missing the App Group group.$APP_BUNDLE_ID. Enable App Groups on App ID $3 and tick that group, then edit and re-download the profile."
+            if ! echo "$PROFILE_GROUPS" | grep -qxF "group.$APP_BUNDLE_ID"; then
+              profile_error "Profile '$NAME' must contain the App Group group.$APP_BUNDLE_ID exactly but has [$(echo "$PROFILE_GROUPS" | tr '\n' ' ')]. Enable App Groups on App ID $3 and tick that group, then edit and re-download the profile."
             fi
             if [ "$2" = "APP" ]; then
-              if ! echo "$ENTITLEMENTS" | grep -qF "iCloud.$APP_BUNDLE_ID"; then
-                profile_error "Profile '$NAME' is missing the iCloud container iCloud.$APP_BUNDLE_ID. Enable iCloud (CloudKit) on App ID $3 and tick that container, then edit and re-download the profile."
+              if ! echo "$PROFILE_CONTAINERS" | grep -qxF "iCloud.$APP_BUNDLE_ID"; then
+                profile_error "Profile '$NAME' must contain the iCloud container iCloud.$APP_BUNDLE_ID but has [$(echo "$PROFILE_CONTAINERS" | tr '\n' ' ')]. Enable iCloud (CloudKit) on App ID $3 and tick that container, then edit and re-download the profile."
               fi
-              if ! echo "$ENTITLEMENTS" | grep -qF "aps-environment"; then
+              if ! /usr/libexec/PlistBuddy -c "Print Entitlements:aps-environment" "$RUNNER_TEMP/$2.plist" > /dev/null 2>&1; then
                 profile_error "Profile '$NAME' is missing Push Notifications. Enable Push Notifications on App ID $3, then edit and re-download the profile."
               fi
             fi
