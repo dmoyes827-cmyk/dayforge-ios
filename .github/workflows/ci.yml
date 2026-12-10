@@ -17,9 +17,15 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
 
   build-and-test:
-    runs-on: macos-26
+    runs-on: ${{ vars.CI_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
       - name: Select simulator
         id: sim
         run: |

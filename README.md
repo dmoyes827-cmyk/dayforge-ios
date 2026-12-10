@@ -45,18 +45,27 @@ Repository **secrets**:
 |---|---|
 | `APPLE_DISTRIBUTION_CERTIFICATE_BASE64` | Apple Distribution `.p12`, base64 (same as PodFind) |
 | `APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD` | Its password (same as PodFind) |
-| `APPLE_PROVISIONING_PROFILE_BASE64` | App Store profile for `com.dmoyes.dayforge`, base64 |
-| `APPLE_WIDGET_PROVISIONING_PROFILE_BASE64` | App Store profile for `com.dmoyes.dayforge.widgets`, base64 |
 | `APP_STORE_CONNECT_API_KEY_BASE64` | `.p8` API key, base64 (same as PodFind) |
 | `APP_STORE_CONNECT_KEY_ID` | Key ID (same as PodFind) |
 | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID (same as PodFind) |
+| `APPLE_PROVISIONING_PROFILE_BASE64` | *Optional fallback.* App Store profile for `com.dmoyes.dayforge`, base64 |
+| `APPLE_WIDGET_PROVISIONING_PROFILE_BASE64` | *Optional fallback.* App Store profile for `com.dmoyes.dayforge.widgets`, base64 |
 
-If any are missing, the TestFlight workflow skips with a warning instead of failing. Pushes to `main` upload a build; `ci.yml` builds and tests every PR on a simulator.
+If a required secret is missing, the TestFlight workflow skips with a warning instead of failing. Pushes to `main` upload a build; `ci.yml` builds and tests every PR on a simulator.
+
+### Provisioning profiles are fetched automatically
+
+The deploy uses the App Store Connect API key to find the App Store profile for each bundle ID that includes your signing certificate (`tools/asc_profiles.py ensure`). If none qualifies it creates `DayForge CI App Store` / `DayForge CI Widgets App Store`, which needs a key with the Admin or App Manager role. The two profile secrets are only used if that lookup fails, so you never need to download or base64-encode a profile by hand. Each deploy's summary lists the profiles, the App Group and the iCloud container it used.
+
+To see what Apple has for your account (App IDs, capabilities, profiles, certificates, app record), run the **Inspect Apple account** workflow from the Actions tab. It changes nothing.
+
+Repository variables `DEPLOY_RUNNER` (deploys) and `CI_RUNNER` (the PR build and tests) pick the runner. Both default to `macos-26`; set them to `macos-15-intel` if macOS 26 runners are queued for long. That image has Xcode 26.3, which is enough to build, test and upload.
 
 ## Apple Developer setup
 
 - App IDs `com.dmoyes.dayforge` and `com.dmoyes.dayforge.widgets`.
-- On the app ID enable **iCloud (CloudKit)** with container `iCloud.com.dmoyes.dayforge`, **App Groups** `group.com.dmoyes.dayforge`, and **Push Notifications**. The widget ID needs the same App Group.
+- On the app ID enable **iCloud (CloudKit)** with container `iCloud.com.dmoyes.dayforge`, **App Groups** `group.com.dmoyes.dayforge`, and **Push Notifications**.
+- **Widget data:** also tick `group.com.dmoyes.dayforge` under App Groups on the widget ID `com.dmoyes.dayforge.widgets` (Identifiers > that ID > App Groups > Configure). Until then the widget builds and installs but has its own empty group, so it cannot show the app's data. The next deploy picks up the change by itself (the old widget profile goes invalid and a new one is created); no secret needs to change.
 - Subscription group "DayForge Plans" and products: `com.dayforge.pro.monthly`, `com.dayforge.pro.yearly`, `com.dayforge.business.monthly`, `com.dayforge.addon.themes`, `com.dayforge.addon.templates`, `com.dayforge.addon.aiboost10`.
 
 ## Regenerating the project and icon

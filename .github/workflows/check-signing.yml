@@ -1,0 +1,34 @@
+name: Check signing profiles
+
+# Dry run of the "Install signing assets" step of the TestFlight deploy, without Xcode or a
+# macOS runner: finds (or creates, exactly as the deploy would) the App Store provisioning
+# profiles through the App Store Connect API key and validates them. The job summary lists
+# the profiles, App Group and iCloud container the build would use.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      CERT_P12: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_BASE64 }}
+      CERT_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+      APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || 'KT3DHHDP8A' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Find and validate the profiles
+        run: |
+          python3 tools/asc_profiles.py ensure --bundle-id "$APP_BUNDLE_ID" --team-id "$APPLE_TEAM_ID" \
+            --out "$RUNNER_TEMP/profiles"
+          python3 tools/asc_profiles.py install --bundle-id "$APP_BUNDLE_ID" --team-id "$APPLE_TEAM_ID" \
+            --dir "$RUNNER_TEMP/profiles" --profiles-dir "$RUNNER_TEMP/installed" --github-env "$RUNNER_TEMP/build.env"
+          echo "Build settings the deploy would use:"
+          cat "$RUNNER_TEMP/build.env"
