@@ -1,0 +1,92 @@
+{
+  "identifier" : "DF0001",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "DF1001",
+      "localizations" : [{ "description" : "Aurora, Sunset, Midnight and Graphite themes.", "displayName" : "Theme Pack", "locale" : "en_US" }],
+      "productID" : "com.dayforge.addon.themes",
+      "referenceName" : "Theme Pack",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "DF1002",
+      "localizations" : [{ "description" : "Modern, Bold and Minimal invoice PDF layouts.", "displayName" : "Invoice Templates", "locale" : "en_US" }],
+      "productID" : "com.dayforge.addon.templates",
+      "referenceName" : "Invoice Templates",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "DF1003",
+      "localizations" : [{ "description" : "10 AI day plans, no subscription needed.", "displayName" : "AI Boost", "locale" : "en_US" }],
+      "productID" : "com.dayforge.addon.aiboost10",
+      "referenceName" : "AI Boost 10",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {},
+  "subscriptionGroups" : [
+    {
+      "id" : "21500001",
+      "localizations" : [],
+      "name" : "DayForge Plans",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "24.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "DF2001",
+          "introductoryOffer" : null,
+          "localizations" : [{ "description" : "Client CRM, invoices with PDF export and team sharing, plus everything in Pro.", "displayName" : "DayForge Business", "locale" : "en_US" }],
+          "productID" : "com.dayforge.business.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Business Monthly",
+          "subscriptionGroupID" : "21500001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "79.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "DF2002",
+          "introductoryOffer" : null,
+          "localizations" : [{ "description" : "AI planning, voice capture, widgets and Live Activities. Best value.", "displayName" : "DayForge Pro Yearly", "locale" : "en_US" }],
+          "productID" : "com.dayforge.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pro Yearly",
+          "subscriptionGroupID" : "21500001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "DF2003",
+          "introductoryOffer" : null,
+          "localizations" : [{ "description" : "AI planning, voice capture, widgets and Live Activities.", "displayName" : "DayForge Pro Monthly", "locale" : "en_US" }],
+          "productID" : "com.dayforge.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro Monthly",
+          "subscriptionGroupID" : "21500001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 3, "minor" : 0 }
+}
