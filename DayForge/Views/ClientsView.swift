@@ -54,7 +54,7 @@ struct Avatar: View {
     var body: some View {
         Text(String(name.prefix(1)).uppercased())
             .font(.system(size: size * 0.45, weight: .heavy, design: .rounded))
-            .foregroundStyle(.white)
+            .foregroundStyle(theme.onAccent)
             .frame(width: size, height: size)
             .background(theme.gradient, in: Circle())
             .accessibilityHidden(true)
@@ -64,6 +64,7 @@ struct Avatar: View {
 struct ClientRow: View {
     var client: Client
     @Environment(\.theme) private var theme
+    @State private var bellRung = false
 
     var body: some View {
         Card(padding: 12) {
@@ -79,7 +80,9 @@ struct ClientRow: View {
                 }
                 Spacer()
                 if client.isFollowUpDue() {
-                    Image(systemName: "bell.badge.fill").foregroundStyle(.red).symbolEffect(.bounce)
+                    Image(systemName: "bell.badge.fill").foregroundStyle(.red)
+                        .symbolEffect(.bounce, value: bellRung)
+                        .onAppear { bellRung = true }
                 }
             }
         }

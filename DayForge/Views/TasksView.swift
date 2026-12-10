@@ -70,12 +70,14 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: symbol)
-                .font(.system(size: 48, weight: .bold))
+                .font(.largeTitle.weight(.bold))
+                .imageScale(.large)
                 .foregroundStyle(theme.gradient)
                 .padding(28)
                 .background(Circle().fill(theme.accent.opacity(0.12)))
                 .symbolEffect(.pulse)
-            Text(title).font(.title2.weight(.bold))
+                .floating(amplitude: 5)
+            Text(title).font(.title2.weight(.bold)).fontDesign(.rounded)
             Text(message).multilineTextAlignment(.center).foregroundStyle(.secondary)
             if let actionTitle, let action {
                 Button(actionTitle) { Haptics.tap(); action() }

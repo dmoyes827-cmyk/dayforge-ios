@@ -409,5 +409,30 @@ class CertificateTests(unittest.TestCase):
             asc.p12_certificate(p12, "nope")
 
 
+class BuildListTests(unittest.TestCase):
+    def test_builds_show_version_processing_and_testflight_state(self):
+        builds = {
+            "data": [
+                {"attributes": {"version": "7", "uploadedDate": "2026-12-10T20:33:41-08:00", "processingState": "VALID"},
+                 "relationships": {"preReleaseVersion": {"data": {"type": "preReleaseVersions", "id": "p1"}},
+                                   "buildBetaDetail": {"data": {"type": "buildBetaDetails", "id": "b1"}}}},
+                {"attributes": {"version": "6", "processingState": "INVALID", "expired": True}, "relationships": {}},
+            ],
+            "included": [
+                {"type": "preReleaseVersions", "id": "p1", "attributes": {"version": "1.0.0"}},
+                {"type": "buildBetaDetails", "id": "b1", "attributes": {"internalBuildState": "READY_FOR_BETA_TESTING"}},
+            ],
+        }
+        first, second = asc.describe_builds(builds)
+        self.assertEqual(first, "- 1.0.0 (build 7)  uploaded 2026-12-10T20:33  processing: VALID  "
+                                "TestFlight, internal testers: READY_FOR_BETA_TESTING")
+        self.assertIn("(build 6)", second)
+        self.assertIn("processing: INVALID", second)
+        self.assertTrue(second.endswith("(expired)"))
+
+    def test_no_builds_gives_no_lines(self):
+        self.assertEqual(asc.describe_builds({"data": []}), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -56,10 +56,12 @@ struct VoiceCaptureView: View {
                 Circle().fill(theme.accent.opacity(0.18))
                     .scaleEffect(isRecording ? 1 + CGFloat(recorder.level) * 0.8 : 1)
                     .animation(.easeOut(duration: 0.12), value: recorder.level)
+                PulseRings(color: theme.accent, active: isRecording).frame(width: 96, height: 96)
                 Circle().fill(theme.gradient).frame(width: 96, height: 96)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.3), lineWidth: 1))
                     .shadow(color: theme.accent.opacity(0.5), radius: 16, y: 8)
                 Image(systemName: isRecording ? "stop.fill" : "mic.fill")
-                    .font(.system(size: 36, weight: .bold)).foregroundStyle(.white)
+                    .font(.system(size: 36, weight: .bold)).foregroundStyle(theme.onAccent)
                     .contentTransition(.symbolEffect(.replace))
             }
             .frame(width: 170, height: 170)

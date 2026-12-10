@@ -8,7 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		089145042D87C0D891958F31 /* InvoiceMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E46833E2685C320AD7BF068 /* InvoiceMath.swift */; };
+		0B0CF2F85991A469E15DAC51 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA0DF21F7F13EB739F4E69A /* OnboardingView.swift */; };
 		0DBB770FEF819128D74079CC /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F812BDB3DE03EC9CDDBC2EE2 /* FocusActivityAttributes.swift */; };
+		11BC93657A50872E6343794A /* Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56DDBD8AF05E8E2F99247A7E /* Effects.swift */; };
 		17B1FCCC49FD3E254EE8D00B /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F237E1B2ECC3278AE8691F /* WidgetSnapshot.swift */; };
 		18FAD5D77F470919D256A218 /* DayForgeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA49E4B7B82FE389EA7FA22 /* DayForgeWidgets.swift */; };
 		191781F62FA0C7352E33CF08 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECAC2D62224AB30DAEBF5E6 /* Theme.swift */; };
@@ -95,6 +97,7 @@
 		41F06F8C851BF83174C4001C /* FocusAndSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusAndSnapshot.swift; sourceTree = "<group>"; };
 		46529355B92014742A457711 /* CoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
 		4E46833E2685C320AD7BF068 /* InvoiceMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceMath.swift; sourceTree = "<group>"; };
+		56DDBD8AF05E8E2F99247A7E /* Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Effects.swift; sourceTree = "<group>"; };
 		5C4EBD7D025D674906573633 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
 		689961854D5B7CC66728C66E /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		71E80A36B5A6CB758C6B74E1 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
@@ -114,6 +117,7 @@
 		C9012B827B37975429153278 /* DayPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayPlanner.swift; sourceTree = "<group>"; };
 		D6E20A341F0C3183E2570B92 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D9F90E589B9BC02ABD5CB885 /* SpeechRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecorder.swift; sourceTree = "<group>"; };
+		EEA0DF21F7F13EB739F4E69A /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		F29E5C2F194DDD0E26C3525B /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		F2D659DEF682ADC3A3938EA2 /* Briefing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Briefing.swift; sourceTree = "<group>"; };
 		F3168CF39F353A39780DA7F0 /* DayForgeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DayForgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -181,7 +185,9 @@
 			children = (
 				A81306D20AAA4429DAC07C34 /* ClientsView.swift */,
 				689961854D5B7CC66728C66E /* Components.swift */,
+				56DDBD8AF05E8E2F99247A7E /* Effects.swift */,
 				AB7BFC514C34F235A294C733 /* InvoicesView.swift */,
+				EEA0DF21F7F13EB739F4E69A /* OnboardingView.swift */,
 				7362D553603131C9BEF697A9 /* PaywallView.swift */,
 				AD9792B747685A26C959A657 /* SettingsView.swift */,
 				7B9CA03A8317253260DE366B /* TasksView.swift */,
@@ -397,6 +403,7 @@
 				D7B458D6D5544F0C1C133B7A /* DayForgeApp.swift in Sources */,
 				7B0D7EAE061422C68E622164 /* DayForgeIntents.swift in Sources */,
 				C2CC631C4242E9503BB12F49 /* DayPlanner.swift in Sources */,
+				11BC93657A50872E6343794A /* Effects.swift in Sources */,
 				A77ED702FDF27F8C69CE30B6 /* Entitlements.swift in Sources */,
 				0DBB770FEF819128D74079CC /* FocusActivityAttributes.swift in Sources */,
 				52AEECD4CB7E4F004B0FC7DB /* FocusAndSnapshot.swift in Sources */,
@@ -404,6 +411,7 @@
 				E6633C3E73C217332A119D11 /* InvoicePDF.swift in Sources */,
 				62EB789E4A9D566E2DDFAAAA /* InvoicesView.swift in Sources */,
 				D2EFDDB82635977EC87BDEBC /* Models.swift in Sources */,
+				0B0CF2F85991A469E15DAC51 /* OnboardingView.swift in Sources */,
 				2E63849ADEE7AF3F005B7109 /* Palette.swift in Sources */,
 				CA15467D4BEAB5599F942F79 /* PaywallView.swift in Sources */,
 				B4CB84779B0BD955FA7B5EC2 /* Persistence.swift in Sources */,
@@ -470,7 +478,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).tests";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DayForge.app/DayForge";
 			};
 			name = Debug;
@@ -491,7 +499,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID)";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -511,7 +519,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).widgets";
 				PROVISIONING_PROFILE_SPECIFIER = "$(DAYFORGE_WIDGET_PROFILE)";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -599,7 +607,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).tests";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DayForge.app/DayForge";
 			};
 			name = Release;
@@ -621,7 +629,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID)";
 				PROVISIONING_PROFILE_SPECIFIER = "$(DAYFORGE_APP_PROFILE)";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -703,7 +711,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).widgets";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};

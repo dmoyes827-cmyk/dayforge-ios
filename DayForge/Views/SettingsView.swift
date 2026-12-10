@@ -109,8 +109,8 @@ struct SettingsView: View {
             VStack(spacing: 6) {
                 ZStack {
                     Circle().fill(option.gradient).frame(width: 46, height: 46)
-                    if locked { Image(systemName: "lock.fill").font(.caption).foregroundStyle(.white) }
-                    if selected { Image(systemName: "checkmark").font(.headline.weight(.bold)).foregroundStyle(.white) }
+                    if locked { Image(systemName: "lock.fill").font(.caption).foregroundStyle(option.onAccent) }
+                    if selected { Image(systemName: "checkmark").font(.headline.weight(.bold)).foregroundStyle(option.onAccent) }
                 }
                 .overlay(Circle().strokeBorder(selected ? option.accent : .clear, lineWidth: 3).padding(-4))
                 Text(option.title).font(.caption2.weight(.semibold))
@@ -118,6 +118,7 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(option.title) theme\(locked ? ", locked" : "")")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func hourLabel(_ hour: Int) -> String {

@@ -48,7 +48,9 @@ Group level order: Business (1), Pro Yearly (2), Pro Monthly (2).
 
 No sign-in is required. To review paid features, buy any plan with a sandbox account. Calendar, microphone and speech permissions are requested only when the user uses those features. Team sharing sends the day's plan via the system share sheet.
 
-## Screenshots plan (6.9" and 6.5" iPhone, plus iPad 13")
+## Screenshots plan (iPhone 6.9", 1320 x 2868)
+
+DayForge 1.0 is iPhone-only, so no iPad screenshots are needed. App Store Connect scales the 6.9" set down for smaller iPhones.
 
 1. **Today:** "Your whole day, one screen" (Today with plan applied)
 2. **Plan my day:** "Plans itself around your meetings" (schedule with focus blocks)

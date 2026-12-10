@@ -20,7 +20,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var accent2: Color {
         switch self {
         case .forge: return DFBrand.gold
-        case .aurora: return Color(hex: 0x6C4DFF)
+        case .aurora: return Color(hex: 0x8B7BFF)
         case .sunset: return Color(hex: 0xFFA24A)
         case .midnight: return Color(hex: 0xB07CFF)
         case .graphite: return Color(hex: 0xD6DCE8)
@@ -30,6 +30,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var gradient: LinearGradient {
         LinearGradient(colors: [accent2, accent], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
+
+    /// Text and icons placed on `gradient`. Dark ink keeps at least 5:1 contrast on every theme.
+    var onAccent: Color { Color(hex: 0x14121F) }
 }
 
 private struct ThemeKey: EnvironmentKey {

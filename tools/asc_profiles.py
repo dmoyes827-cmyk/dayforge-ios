@@ -400,6 +400,25 @@ def ensure_profile(token, report, profiles, bundles, certificates, bundle_id, te
     return create_profile(token, report, profiles, bundle, certificates, team_id, full, cert_hashes, ci_name)
 
 
+def describe_builds(builds):
+    """One line per build, from /v1/builds requested with include=preReleaseVersion,buildBetaDetail."""
+    included = {(item["type"], item["id"]): item.get("attributes", {}) for item in builds.get("included", [])}
+
+    def related(build, name):
+        ref = (build.get("relationships", {}).get(name) or {}).get("data")
+        return included.get((ref["type"], ref["id"]), {}) if ref else {}
+
+    lines = []
+    for build in builds.get("data", []):
+        attrs = build["attributes"]
+        lines.append("- %s (build %s)  uploaded %s  processing: %s  TestFlight, internal testers: %s%s" % (
+            related(build, "preReleaseVersion").get("version", "?"), attrs.get("version", "?"),
+            (attrs.get("uploadedDate") or "?")[:16], attrs.get("processingState", "?"),
+            related(build, "buildBetaDetail").get("internalBuildState", "-"),
+            "  (expired)" if attrs.get("expired") else ""))
+    return lines
+
+
 # --- Commands ---------------------------------------------------------------
 
 def cmd_inspect(token, bundle_id):
@@ -480,6 +499,17 @@ def cmd_inspect(token, bundle_id):
             report.add("- %r  id=%s  sku=%s" % (app["attributes"].get("name"), app["id"], app["attributes"].get("sku")))
         if not apps["data"]:
             report.add("(none; create the app in App Store Connect with this bundle ID)")
+        else:
+            report.add("")
+            report.add("== Latest builds uploaded (newest first) ==")
+            query = urllib.parse.urlencode({"filter[app]": apps["data"][0]["id"], "sort": "-uploadedDate", "limit": 5,
+                                            "include": "preReleaseVersion,buildBetaDetail"})
+            try:
+                lines = describe_builds(api(token, "GET", "/v1/builds?" + query))
+            except ApiError as error:
+                lines = ["!! builds: %s" % error]
+            for line in lines or ["(none yet; an upload takes a few minutes to appear)"]:
+                report.add(line)
 
     report.save()
     return 0
