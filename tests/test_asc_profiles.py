@@ -251,6 +251,25 @@ class InstallTests(unittest.TestCase):
         self.assertIn("Cannot read the widget profile", output)
 
 
+class ApiRetryTests(unittest.TestCase):
+    def test_get_retries_transient_timeout(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = b'{"data":[]}'
+        with mock.patch.object(asc.urllib.request, "urlopen",
+                               side_effect=[TimeoutError("timed out"), response]) as urlopen, \
+             mock.patch.object(asc.time, "sleep"):
+            result = asc.api("token", "GET", "/v1/bundleIds")
+        self.assertEqual(result, {"data": []})
+        self.assertEqual(urlopen.call_count, 2)
+
+    def test_non_get_request_is_not_retried(self):
+        with mock.patch.object(asc.urllib.request, "urlopen", side_effect=TimeoutError("timed out")) as urlopen:
+            with self.assertRaisesRegex(asc.ToolError, "failed after 1 attempt"):
+                asc.api("token", "POST", "/v1/profiles", {"data": {}})
+        self.assertEqual(urlopen.call_count, 1)
+
+
 class FakeAppStoreConnect:
     """Just enough of the App Store Connect API for ensure()."""
 
