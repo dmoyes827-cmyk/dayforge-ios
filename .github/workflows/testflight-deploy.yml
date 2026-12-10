@@ -65,23 +65,34 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
 
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          PROFILE_ERRORS=0
+          profile_error() { echo "::error::$1"; PROFILE_ERRORS=1; }
           install_profile() {
+            # $1 base64 profile, $2 APP or WIDGET (secret it came from), $3 bundle ID it must be for
             echo "$1" | base64 --decode > "$RUNNER_TEMP/$2.mobileprovision"
             security cms -D -i "$RUNNER_TEMP/$2.mobileprovision" > "$RUNNER_TEMP/$2.plist"
             UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$RUNNER_TEMP/$2.plist")
             NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/$2.plist")
             TEAM=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" "$RUNNER_TEMP/$2.plist")
             PROFILE_APPID=$(/usr/libexec/PlistBuddy -c "Print Entitlements:application-identifier" "$RUNNER_TEMP/$2.plist")
-            PROFILE_GROUPS=$(/usr/libexec/PlistBuddy -c "Print Entitlements:com.apple.security.application-groups" "$RUNNER_TEMP/$2.plist" 2>/dev/null || true)
-            echo "Profile $2: name='$NAME' app id='$PROFILE_APPID'"
-            if [ "$TEAM" != "$APPLE_TEAM_ID" ]; then echo "::error::Profile $2 team $TEAM does not match $APPLE_TEAM_ID"; exit 1; fi
-            if [ "$PROFILE_APPID" != "$TEAM.$3" ]; then
-              echo "::error::The $2 profile secret holds '$NAME' for $PROFILE_APPID, but it must be a profile for $TEAM.$3. Re-create the secret from the correct file."
-              exit 1
+            ENTITLEMENTS=$(/usr/libexec/PlistBuddy -c "Print Entitlements" "$RUNNER_TEMP/$2.plist" 2>/dev/null || true)
+            echo "Profile from $2 secret: name='$NAME' app id='$PROFILE_APPID'"
+            if [ "$TEAM" != "$APPLE_TEAM_ID" ]; then
+              profile_error "The $2 profile belongs to team $TEAM, not $APPLE_TEAM_ID."
             fi
-            if ! echo "$PROFILE_GROUPS" | grep -q "group.$APP_BUNDLE_ID"; then
-              echo "::error::Profile '$NAME' does not include the App Group group.$APP_BUNDLE_ID. Add it to the $3 App ID in the Apple Developer portal, then regenerate and re-download the profile."
-              exit 1
+            if [ "$PROFILE_APPID" != "$APPLE_TEAM_ID.$3" ]; then
+              profile_error "The $2 profile secret holds '$NAME' (for $PROFILE_APPID) but it must be a profile for $APPLE_TEAM_ID.$3. Download the right .mobileprovision, re-encode it and update the secret."
+            fi
+            if ! echo "$ENTITLEMENTS" | grep -qF "group.$APP_BUNDLE_ID"; then
+              profile_error "Profile '$NAME' is missing the App Group group.$APP_BUNDLE_ID. Enable App Groups on App ID $3 and tick that group, then edit and re-download the profile."
+            fi
+            if [ "$2" = "APP" ]; then
+              if ! echo "$ENTITLEMENTS" | grep -qF "iCloud.$APP_BUNDLE_ID"; then
+                profile_error "Profile '$NAME' is missing the iCloud container iCloud.$APP_BUNDLE_ID. Enable iCloud (CloudKit) on App ID $3 and tick that container, then edit and re-download the profile."
+              fi
+              if ! echo "$ENTITLEMENTS" | grep -qF "aps-environment"; then
+                profile_error "Profile '$NAME' is missing Push Notifications. Enable Push Notifications on App ID $3, then edit and re-download the profile."
+              fi
             fi
             cp "$RUNNER_TEMP/$2.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
             echo "${2}_UUID=$UUID" >> "$GITHUB_ENV"
@@ -89,6 +100,7 @@ jobs:
           }
           install_profile "$APP_PROFILE" APP "$APP_BUNDLE_ID"
           install_profile "$WIDGET_PROFILE" WIDGET "$APP_BUNDLE_ID.widgets"
+          if [ "$PROFILE_ERRORS" != 0 ]; then exit 1; fi
 
       - name: Archive
         if: steps.gate.outputs.ready == 'true'
