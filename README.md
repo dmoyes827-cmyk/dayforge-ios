@@ -59,7 +59,7 @@ The deploy uses the App Store Connect API key to find the App Store profile for 
 
 To see what Apple has for your account (App IDs, capabilities, profiles, certificates, app record), run the **Inspect Apple account** workflow from the Actions tab. It changes nothing.
 
-Repository variable `DEPLOY_RUNNER` picks the runner for deploys (default `macos-26`; use `macos-15-intel` if macOS 26 runners are queued for long).
+Repository variables `DEPLOY_RUNNER` (deploys) and `CI_RUNNER` (the PR build and tests) pick the runner. Both default to `macos-26`; set them to `macos-15-intel` if macOS 26 runners are queued for long. That image has Xcode 26.3, which is enough to build, test and upload.
 
 ## Apple Developer setup
 

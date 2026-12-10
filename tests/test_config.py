@@ -27,6 +27,7 @@ class ConfigTests(unittest.TestCase):
     def test_workflow_uses_expected_runner_and_secrets(self):
         text = (ROOT / ".github/workflows/testflight-deploy.yml").read_text()
         self.assertIn("vars.DEPLOY_RUNNER || 'macos-26'", text)
+        self.assertIn("vars.CI_RUNNER || 'macos-26'", (ROOT / ".github/workflows/ci.yml").read_text())
         for name in ["APPLE_DISTRIBUTION_CERTIFICATE_BASE64", "APPLE_PROVISIONING_PROFILE_BASE64",
                      "APPLE_WIDGET_PROVISIONING_PROFILE_BASE64", "APP_STORE_CONNECT_API_KEY_BASE64"]:
             self.assertIn(name, text)
