@@ -23,5 +23,7 @@ jobs:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          CERT_P12: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD }}
           APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
         run: python3 tools/asc_profiles.py inspect --bundle-id "$APP_BUNDLE_ID"
