@@ -1,0 +1,746 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		089145042D87C0D891958F31 /* InvoiceMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E46833E2685C320AD7BF068 /* InvoiceMath.swift */; };
+		0DBB770FEF819128D74079CC /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F812BDB3DE03EC9CDDBC2EE2 /* FocusActivityAttributes.swift */; };
+		17B1FCCC49FD3E254EE8D00B /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F237E1B2ECC3278AE8691F /* WidgetSnapshot.swift */; };
+		18FAD5D77F470919D256A218 /* DayForgeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA49E4B7B82FE389EA7FA22 /* DayForgeWidgets.swift */; };
+		191781F62FA0C7352E33CF08 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECAC2D62224AB30DAEBF5E6 /* Theme.swift */; };
+		22E63E02D23DB67FC89D8215 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D6E20A341F0C3183E2570B92 /* Assets.xcassets */; };
+		2BF1017282092124345164D4 /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46529355B92014742A457711 /* CoreTests.swift */; };
+		2E63849ADEE7AF3F005B7109 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 332784289071FA575477F51A /* Palette.swift */; };
+		52AEECD4CB7E4F004B0FC7DB /* FocusAndSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F06F8C851BF83174C4001C /* FocusAndSnapshot.swift */; };
+		55627D7A50E9085989CE7DB4 /* Briefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D659DEF682ADC3A3938EA2 /* Briefing.swift */; };
+		5B21912135625905B8811D70 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F237E1B2ECC3278AE8691F /* WidgetSnapshot.swift */; };
+		61E7F43412D58208FD41CF2E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1D14E1898DFC7B972E09704C /* PrivacyInfo.xcprivacy */; };
+		626522F11BDFC5CC9507BF64 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7983CE940BFC85F1A7615B8 /* RootView.swift */; };
+		62EAB22CB6F3223181CF6B2A /* DayForgeWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B6411DDAE47B59BE80A91403 /* DayForgeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		62EB789E4A9D566E2DDFAAAA /* InvoicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB7BFC514C34F235A294C733 /* InvoicesView.swift */; };
+		709F8C3E05219B793D22F19D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9792B747685A26C959A657 /* SettingsView.swift */; };
+		7326E98A8630D3C70809D9BD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 74B24E26C9F2324C2DBF7DA1 /* PrivacyInfo.xcprivacy */; };
+		7520419EC4DE8713DD20D48C /* Tier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8B5278CE82DBB79DB41E8E /* Tier.swift */; };
+		7B0D7EAE061422C68E622164 /* DayForgeIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2338921DE849495D97F9F0 /* DayForgeIntents.swift */; };
+		811A5573E3159371CC4EEDDD /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E80A36B5A6CB758C6B74E1 /* TodayView.swift */; };
+		8641B0B601BE889A0537C9F7 /* Tier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8B5278CE82DBB79DB41E8E /* Tier.swift */; };
+		8787937C8194BAC724FCDD6A /* VoiceCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D47CB3B3C1D986E42FF9BDE /* VoiceCaptureView.swift */; };
+		A77ED702FDF27F8C69CE30B6 /* Entitlements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A647F5A97C49C4AD87326E /* Entitlements.swift */; };
+		AC5BA0D35B1E7304ABE6A80D /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250B8717E3637C3EA15266A9 /* StoreManager.swift */; };
+		B381C82B7F380CB2FA17AFCE /* SpeechRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F90E589B9BC02ABD5CB885 /* SpeechRecorder.swift */; };
+		B4CB84779B0BD955FA7B5EC2 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29E5C2F194DDD0E26C3525B /* Persistence.swift */; };
+		BD2D22DA40A0B51F721F7F33 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 332784289071FA575477F51A /* Palette.swift */; };
+		C2CC631C4242E9503BB12F49 /* DayPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9012B827B37975429153278 /* DayPlanner.swift */; };
+		C9FB2CF98EC195720FF06603 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C4EBD7D025D674906573633 /* CalendarService.swift */; };
+		CA15467D4BEAB5599F942F79 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7362D553603131C9BEF697A9 /* PaywallView.swift */; };
+		CAD2E58743D325BD6F449900 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B9CA03A8317253260DE366B /* TasksView.swift */; };
+		D2EFDDB82635977EC87BDEBC /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FDE17F669B6B03A5B86DA2 /* Models.swift */; };
+		D612A997FA4A4FFBC1D6DB65 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689961854D5B7CC66728C66E /* Components.swift */; };
+		D7B458D6D5544F0C1C133B7A /* DayForgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBF9FBB61891BA3F4DE0868 /* DayForgeApp.swift */; };
+		E0C6D469AA4A3E9BD6620497 /* VoiceParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A319BAFEA501924508494A /* VoiceParser.swift */; };
+		E6633C3E73C217332A119D11 /* InvoicePDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17F86D56357C5192F9013085 /* InvoicePDF.swift */; };
+		F892C7D38FB6FE8C4EB93A75 /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F812BDB3DE03EC9CDDBC2EE2 /* FocusActivityAttributes.swift */; };
+		F8FE7E92627F62466A853B44 /* ClientsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81306D20AAA4429DAC07C34 /* ClientsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5F4F7130A82B9B8B41091512 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DA4640923DE59791C9053276 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A38A3CD5A566599902E9C2EB;
+			remoteInfo = DayForge;
+		};
+		ECF68CFA7F8E8D1A4C09C106 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DA4640923DE59791C9053276 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F53FF53C15CF4CD0BA551468;
+			remoteInfo = DayForgeWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		310C642883897C8D38E66127 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				62EAB22CB6F3223181CF6B2A /* DayForgeWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0CA49E4B7B82FE389EA7FA22 /* DayForgeWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayForgeWidgets.swift; sourceTree = "<group>"; };
+		0ECAC2D62224AB30DAEBF5E6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		0F8B5278CE82DBB79DB41E8E /* Tier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tier.swift; sourceTree = "<group>"; };
+		12A319BAFEA501924508494A /* VoiceParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceParser.swift; sourceTree = "<group>"; };
+		17F86D56357C5192F9013085 /* InvoicePDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoicePDF.swift; sourceTree = "<group>"; };
+		1D14E1898DFC7B972E09704C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		250B8717E3637C3EA15266A9 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
+		2D47CB3B3C1D986E42FF9BDE /* VoiceCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureView.swift; sourceTree = "<group>"; };
+		32FDE17F669B6B03A5B86DA2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		332784289071FA575477F51A /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
+		3B39E4F825F78F66E7B62542 /* DayForge.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DayForge.entitlements; sourceTree = "<group>"; };
+		3B9028BBA2E22A735AD331A0 /* DayForgeWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DayForgeWidgets.entitlements; sourceTree = "<group>"; };
+		3CBF9FBB61891BA3F4DE0868 /* DayForgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayForgeApp.swift; sourceTree = "<group>"; };
+		41F06F8C851BF83174C4001C /* FocusAndSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusAndSnapshot.swift; sourceTree = "<group>"; };
+		46529355B92014742A457711 /* CoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
+		4E46833E2685C320AD7BF068 /* InvoiceMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceMath.swift; sourceTree = "<group>"; };
+		5C4EBD7D025D674906573633 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
+		689961854D5B7CC66728C66E /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		71E80A36B5A6CB758C6B74E1 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		7362D553603131C9BEF697A9 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		74B24E26C9F2324C2DBF7DA1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7B9CA03A8317253260DE366B /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
+		7E825366B47BF46EC15329A1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		89A647F5A97C49C4AD87326E /* Entitlements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entitlements.swift; sourceTree = "<group>"; };
+		8A543D67E62F4336AF9A5AA6 /* DayForge.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DayForge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		98F237E1B2ECC3278AE8691F /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		9E560D83B058404921F15CB8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A81306D20AAA4429DAC07C34 /* ClientsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClientsView.swift; sourceTree = "<group>"; };
+		AB7BFC514C34F235A294C733 /* InvoicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoicesView.swift; sourceTree = "<group>"; };
+		AD9792B747685A26C959A657 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B6411DDAE47B59BE80A91403 /* DayForgeWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DayForgeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7983CE940BFC85F1A7615B8 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		C9012B827B37975429153278 /* DayPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayPlanner.swift; sourceTree = "<group>"; };
+		D6E20A341F0C3183E2570B92 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D9F90E589B9BC02ABD5CB885 /* SpeechRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecorder.swift; sourceTree = "<group>"; };
+		F29E5C2F194DDD0E26C3525B /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
+		F2D659DEF682ADC3A3938EA2 /* Briefing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Briefing.swift; sourceTree = "<group>"; };
+		F3168CF39F353A39780DA7F0 /* DayForgeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DayForgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F812BDB3DE03EC9CDDBC2EE2 /* FocusActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityAttributes.swift; sourceTree = "<group>"; };
+		FE2338921DE849495D97F9F0 /* DayForgeIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayForgeIntents.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		043E79691E0BB94BA11807E7 /* DayForge */ = {
+			isa = PBXGroup;
+			children = (
+				3B39E4F825F78F66E7B62542 /* DayForge.entitlements */,
+				9E560D83B058404921F15CB8 /* Info.plist */,
+				74B24E26C9F2324C2DBF7DA1 /* PrivacyInfo.xcprivacy */,
+				DE5F49DF9928F0D861234A2A /* App */,
+				A2723B8D8469551A09BAF30B /* Core */,
+				393EEADCBE730E38D2F49EB4 /* Intents */,
+				D4CD4F2FBEA68F1D2F6A46CF /* Models */,
+				F997FC358933EF956CCDAF0A /* Resources */,
+				D96239968213D9F85C917830 /* Services */,
+				70F9BBBBC8B3E48F259BD111 /* Views */,
+			);
+			path = DayForge;
+			sourceTree = "<group>";
+		};
+		15EEC08A1888C4CED3B2DCDD /* DayForgeTests */ = {
+			isa = PBXGroup;
+			children = (
+				46529355B92014742A457711 /* CoreTests.swift */,
+			);
+			path = DayForgeTests;
+			sourceTree = "<group>";
+		};
+		35D31B94700D53B475C194D9 /* DayForgeWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				3B9028BBA2E22A735AD331A0 /* DayForgeWidgets.entitlements */,
+				0CA49E4B7B82FE389EA7FA22 /* DayForgeWidgets.swift */,
+				7E825366B47BF46EC15329A1 /* Info.plist */,
+				1D14E1898DFC7B972E09704C /* PrivacyInfo.xcprivacy */,
+			);
+			path = DayForgeWidgets;
+			sourceTree = "<group>";
+		};
+		393EEADCBE730E38D2F49EB4 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				FE2338921DE849495D97F9F0 /* DayForgeIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		6D5CD793EE572D376D085881 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8A543D67E62F4336AF9A5AA6 /* DayForge.app */,
+				F3168CF39F353A39780DA7F0 /* DayForgeTests.xctest */,
+				B6411DDAE47B59BE80A91403 /* DayForgeWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		70F9BBBBC8B3E48F259BD111 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A81306D20AAA4429DAC07C34 /* ClientsView.swift */,
+				689961854D5B7CC66728C66E /* Components.swift */,
+				AB7BFC514C34F235A294C733 /* InvoicesView.swift */,
+				7362D553603131C9BEF697A9 /* PaywallView.swift */,
+				AD9792B747685A26C959A657 /* SettingsView.swift */,
+				7B9CA03A8317253260DE366B /* TasksView.swift */,
+				71E80A36B5A6CB758C6B74E1 /* TodayView.swift */,
+				2D47CB3B3C1D986E42FF9BDE /* VoiceCaptureView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A2723B8D8469551A09BAF30B /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				F2D659DEF682ADC3A3938EA2 /* Briefing.swift */,
+				C9012B827B37975429153278 /* DayPlanner.swift */,
+				89A647F5A97C49C4AD87326E /* Entitlements.swift */,
+				4E46833E2685C320AD7BF068 /* InvoiceMath.swift */,
+				0ECAC2D62224AB30DAEBF5E6 /* Theme.swift */,
+				12A319BAFEA501924508494A /* VoiceParser.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		D4CD4F2FBEA68F1D2F6A46CF /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				32FDE17F669B6B03A5B86DA2 /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		D96239968213D9F85C917830 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				5C4EBD7D025D674906573633 /* CalendarService.swift */,
+				41F06F8C851BF83174C4001C /* FocusAndSnapshot.swift */,
+				17F86D56357C5192F9013085 /* InvoicePDF.swift */,
+				F29E5C2F194DDD0E26C3525B /* Persistence.swift */,
+				D9F90E589B9BC02ABD5CB885 /* SpeechRecorder.swift */,
+				250B8717E3637C3EA15266A9 /* StoreManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		DE5F49DF9928F0D861234A2A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				3CBF9FBB61891BA3F4DE0868 /* DayForgeApp.swift */,
+				B7983CE940BFC85F1A7615B8 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		DFEF7A188229636120B143CB /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F812BDB3DE03EC9CDDBC2EE2 /* FocusActivityAttributes.swift */,
+				332784289071FA575477F51A /* Palette.swift */,
+				0F8B5278CE82DBB79DB41E8E /* Tier.swift */,
+				98F237E1B2ECC3278AE8691F /* WidgetSnapshot.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		E31C12C0A8B529766402CD00 = {
+			isa = PBXGroup;
+			children = (
+				043E79691E0BB94BA11807E7 /* DayForge */,
+				15EEC08A1888C4CED3B2DCDD /* DayForgeTests */,
+				35D31B94700D53B475C194D9 /* DayForgeWidgets */,
+				DFEF7A188229636120B143CB /* Shared */,
+				6D5CD793EE572D376D085881 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F997FC358933EF956CCDAF0A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D6E20A341F0C3183E2570B92 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A38A3CD5A566599902E9C2EB /* DayForge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF7654AB7F685D02DC95A5DC /* Build configuration list for PBXNativeTarget "DayForge" */;
+			buildPhases = (
+				0E5E4C5D193F8E09BA158FF7 /* Sources */,
+				2269BC25AB353DA24E488BE9 /* Resources */,
+				310C642883897C8D38E66127 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8A27802FFFA7BC436CE0BFA4 /* PBXTargetDependency */,
+			);
+			name = DayForge;
+			packageProductDependencies = (
+			);
+			productName = DayForge;
+			productReference = 8A543D67E62F4336AF9A5AA6 /* DayForge.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B05279761257563D0423487D /* DayForgeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0FE1D4A0CA0F573DB1709FEC /* Build configuration list for PBXNativeTarget "DayForgeTests" */;
+			buildPhases = (
+				710D837F2753E709A560A281 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9BFF5C5A984A36500C56974A /* PBXTargetDependency */,
+			);
+			name = DayForgeTests;
+			packageProductDependencies = (
+			);
+			productName = DayForgeTests;
+			productReference = F3168CF39F353A39780DA7F0 /* DayForgeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F53FF53C15CF4CD0BA551468 /* DayForgeWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 343B6DFB3F384AD171939C13 /* Build configuration list for PBXNativeTarget "DayForgeWidgets" */;
+			buildPhases = (
+				653514C9499FC7C9129F2A11 /* Sources */,
+				EC499CE534573FAD45E3E3A7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DayForgeWidgets;
+			packageProductDependencies = (
+			);
+			productName = DayForgeWidgets;
+			productReference = B6411DDAE47B59BE80A91403 /* DayForgeWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DA4640923DE59791C9053276 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A38A3CD5A566599902E9C2EB = {
+						DevelopmentTeam = KT3DHHDP8A;
+					};
+					B05279761257563D0423487D = {
+						DevelopmentTeam = KT3DHHDP8A;
+						ProvisioningStyle = Automatic;
+					};
+					F53FF53C15CF4CD0BA551468 = {
+						DevelopmentTeam = KT3DHHDP8A;
+					};
+				};
+			};
+			buildConfigurationList = 96A980E305F93FE651CB24E0 /* Build configuration list for PBXProject "DayForge" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E31C12C0A8B529766402CD00;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6D5CD793EE572D376D085881 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A38A3CD5A566599902E9C2EB /* DayForge */,
+				F53FF53C15CF4CD0BA551468 /* DayForgeWidgets */,
+				B05279761257563D0423487D /* DayForgeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2269BC25AB353DA24E488BE9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22E63E02D23DB67FC89D8215 /* Assets.xcassets in Resources */,
+				7326E98A8630D3C70809D9BD /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EC499CE534573FAD45E3E3A7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				61E7F43412D58208FD41CF2E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0E5E4C5D193F8E09BA158FF7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				55627D7A50E9085989CE7DB4 /* Briefing.swift in Sources */,
+				C9FB2CF98EC195720FF06603 /* CalendarService.swift in Sources */,
+				F8FE7E92627F62466A853B44 /* ClientsView.swift in Sources */,
+				D612A997FA4A4FFBC1D6DB65 /* Components.swift in Sources */,
+				D7B458D6D5544F0C1C133B7A /* DayForgeApp.swift in Sources */,
+				7B0D7EAE061422C68E622164 /* DayForgeIntents.swift in Sources */,
+				C2CC631C4242E9503BB12F49 /* DayPlanner.swift in Sources */,
+				A77ED702FDF27F8C69CE30B6 /* Entitlements.swift in Sources */,
+				0DBB770FEF819128D74079CC /* FocusActivityAttributes.swift in Sources */,
+				52AEECD4CB7E4F004B0FC7DB /* FocusAndSnapshot.swift in Sources */,
+				089145042D87C0D891958F31 /* InvoiceMath.swift in Sources */,
+				E6633C3E73C217332A119D11 /* InvoicePDF.swift in Sources */,
+				62EB789E4A9D566E2DDFAAAA /* InvoicesView.swift in Sources */,
+				D2EFDDB82635977EC87BDEBC /* Models.swift in Sources */,
+				2E63849ADEE7AF3F005B7109 /* Palette.swift in Sources */,
+				CA15467D4BEAB5599F942F79 /* PaywallView.swift in Sources */,
+				B4CB84779B0BD955FA7B5EC2 /* Persistence.swift in Sources */,
+				626522F11BDFC5CC9507BF64 /* RootView.swift in Sources */,
+				709F8C3E05219B793D22F19D /* SettingsView.swift in Sources */,
+				B381C82B7F380CB2FA17AFCE /* SpeechRecorder.swift in Sources */,
+				AC5BA0D35B1E7304ABE6A80D /* StoreManager.swift in Sources */,
+				CAD2E58743D325BD6F449900 /* TasksView.swift in Sources */,
+				191781F62FA0C7352E33CF08 /* Theme.swift in Sources */,
+				8641B0B601BE889A0537C9F7 /* Tier.swift in Sources */,
+				811A5573E3159371CC4EEDDD /* TodayView.swift in Sources */,
+				8787937C8194BAC724FCDD6A /* VoiceCaptureView.swift in Sources */,
+				E0C6D469AA4A3E9BD6620497 /* VoiceParser.swift in Sources */,
+				17B1FCCC49FD3E254EE8D00B /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		653514C9499FC7C9129F2A11 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				18FAD5D77F470919D256A218 /* DayForgeWidgets.swift in Sources */,
+				F892C7D38FB6FE8C4EB93A75 /* FocusActivityAttributes.swift in Sources */,
+				BD2D22DA40A0B51F721F7F33 /* Palette.swift in Sources */,
+				7520419EC4DE8713DD20D48C /* Tier.swift in Sources */,
+				5B21912135625905B8811D70 /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		710D837F2753E709A560A281 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2BF1017282092124345164D4 /* CoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8A27802FFFA7BC436CE0BFA4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F53FF53C15CF4CD0BA551468 /* DayForgeWidgets */;
+			targetProxy = ECF68CFA7F8E8D1A4C09C106 /* PBXContainerItemProxy */;
+		};
+		9BFF5C5A984A36500C56974A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A38A3CD5A566599902E9C2EB /* DayForge */;
+			targetProxy = 5F4F7130A82B9B8B41091512 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		011C7BEF81912B8BDC9BFDF2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DayForge.app/DayForge";
+			};
+			name = Debug;
+		};
+		2EC39D30A8DEDD0564F06931 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DayForge/DayForge.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DayForge/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		82E185DCEB6E17B0D07C924C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DayForgeWidgets/DayForgeWidgets.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DayForgeWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).widgets";
+				PROVISIONING_PROFILE_SPECIFIER = "$(DAYFORGE_WIDGET_PROFILE)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BE9BD7556B7FE2E2713A5898 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DAYFORGE_BUNDLE_ID = com.dmoyes.dayforge;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = KT3DHHDP8A;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		CC24B2D559E349F23F564911 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DayForge.app/DayForge";
+			};
+			name = Release;
+		};
+		ED3D6E5587C9AED469029C96 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DayForge/DayForge.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DayForge/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(DAYFORGE_APP_PROFILE)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F20D955AE5C56EDE0718A23B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DAYFORGE_BUNDLE_ID = com.dmoyes.dayforge;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = KT3DHHDP8A;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F323C719025FA64621961FC1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DayForgeWidgets/DayForgeWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DayForgeWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(DAYFORGE_BUNDLE_ID).widgets";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0FE1D4A0CA0F573DB1709FEC /* Build configuration list for PBXNativeTarget "DayForgeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				011C7BEF81912B8BDC9BFDF2 /* Debug */,
+				CC24B2D559E349F23F564911 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		343B6DFB3F384AD171939C13 /* Build configuration list for PBXNativeTarget "DayForgeWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F323C719025FA64621961FC1 /* Debug */,
+				82E185DCEB6E17B0D07C924C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		96A980E305F93FE651CB24E0 /* Build configuration list for PBXProject "DayForge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE9BD7556B7FE2E2713A5898 /* Debug */,
+				F20D955AE5C56EDE0718A23B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FF7654AB7F685D02DC95A5DC /* Build configuration list for PBXNativeTarget "DayForge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2EC39D30A8DEDD0564F06931 /* Debug */,
+				ED3D6E5587C9AED469029C96 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = DA4640923DE59791C9053276 /* Project object */;
+}
