@@ -145,7 +145,7 @@ struct VoiceParser {
     }
 
     func segments(_ transcript: String) -> [String] {
-        let pattern = #"[.!?;\n]+|\b(?:and then|after that|then|also)\b|\band\b(?=\s+(?:"# + Self.verbs + #")\b)"#
+        let pattern = #"(?<!\d)[.!?;\n]+|[.!?;\n]+(?!\d)|\b(?:and then|after that|then|also)\b|\band\b(?=\s+(?:"# + Self.verbs + #")\b)"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [transcript] }
         let ns = transcript as NSString
         var parts: [String] = []
