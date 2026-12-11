@@ -269,6 +269,14 @@ class ApiRetryTests(unittest.TestCase):
                 asc.api("token", "POST", "/v1/profiles", {"data": {}})
         self.assertEqual(urlopen.call_count, 1)
 
+    def test_get_timeout_exhaustion_is_bounded_and_clear(self):
+        with mock.patch.object(asc.urllib.request, "urlopen", side_effect=TimeoutError("timed out")) as urlopen, \
+             mock.patch.object(asc.time, "sleep") as sleep:
+            with self.assertRaisesRegex(asc.ToolError, "failed after 3 attempt"):
+                asc.api("token", "GET", "/v1/bundleIds")
+        self.assertEqual(urlopen.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1, 2])
+
 
 class FakeAppStoreConnect:
     """Just enough of the App Store Connect API for ensure()."""
