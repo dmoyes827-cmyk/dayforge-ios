@@ -316,23 +316,30 @@ def certificate_hashes(items):
 
 # --- Profiles from the API --------------------------------------------------
 
-def load_profiles(token):
-    result = list_all(token, "/v1/profiles?limit=200&include=bundleId")
-    identifiers = {i["id"]: i["attributes"]["identifier"] for i in result["included"] if i["type"] == "bundleIds"}
+def bundle_ids_path(bundle_id):
+    identifiers = ",".join((bundle_id, bundle_id + ".widgets"))
+    query = urllib.parse.urlencode({"filter[identifier]": identifiers, "limit": 200})
+    return "/v1/bundleIds?" + query
+
+
+def load_profiles(token, bundles):
     profiles = []
-    for item in result["data"]:
-        attrs = item["attributes"]
-        related = ((item.get("relationships") or {}).get("bundleId") or {}).get("data") or {}
-        info = {
-            "id": item["id"], "name": attrs.get("name") or "", "state": attrs.get("profileState"),
-            "type": attrs.get("profileType"), "expires": attrs.get("expirationDate") or "",
-            "bundle": identifiers.get(related.get("id"), ""), "content": attrs.get("profileContent"),
-        }
-        try:
-            info["summary"] = summarize_profile(parse_profile(info["content"]))
-        except (TypeError, ValueError):
-            info["summary"] = None
-        profiles.append(info)
+    for bundle in bundles:
+        identifier = bundle["attributes"]["identifier"]
+        path = "/v1/bundleIds/%s/profiles?limit=200" % urllib.parse.quote(bundle["id"], safe="")
+        result = list_all(token, path)
+        for item in result["data"]:
+            attrs = item["attributes"]
+            info = {
+                "id": item["id"], "name": attrs.get("name") or "", "state": attrs.get("profileState"),
+                "type": attrs.get("profileType"), "expires": attrs.get("expirationDate") or "",
+                "bundle": identifier, "content": attrs.get("profileContent"),
+            }
+            try:
+                info["summary"] = summarize_profile(parse_profile(info["content"]))
+            except (TypeError, ValueError):
+                info["summary"] = None
+            profiles.append(info)
     return profiles
 
 
@@ -448,7 +455,8 @@ def cmd_inspect(token, bundle_id):
         report.add("")
 
     report.add("== App IDs starting with %s ==" % bundle_id)
-    bundles = try_list(report, "App IDs", token, "/v1/bundleIds?limit=200")
+    bundles = try_list(report, "App IDs", token, bundle_ids_path(bundle_id))
+    mine = []
     if bundles is not None:
         mine = sorted((b for b in bundles["data"] if b["attributes"]["identifier"].startswith(bundle_id)),
                       key=lambda b: b["attributes"]["identifier"])
@@ -467,8 +475,8 @@ def cmd_inspect(token, bundle_id):
     report.add("")
     report.add("== Provisioning profiles for those App IDs ==")
     try:
-        profiles = load_profiles(token)
-    except ApiError as error:
+        profiles = load_profiles(token, mine) if mine else []
+    except (ApiError, ToolError) as error:
         report.add("!! profiles: %s" % error)
         profiles = []
     shown = 0
@@ -536,9 +544,10 @@ def targets(bundle_id):
 def cmd_ensure(token, bundle_id, team_id, cert_sha1, out_dir):
     report = Report()
     cert_hashes = resolve_cert_hashes(cert_sha1, report)
-    bundles = {b["attributes"]["identifier"]: b for b in list_all(token, "/v1/bundleIds?limit=200")["data"]}
+    bundles = {b["attributes"]["identifier"]: b for b in list_all(token, bundle_ids_path(bundle_id))["data"]}
     certificates = list_all(token, "/v1/certificates?limit=200")["data"]
-    profiles = load_profiles(token)
+    target_bundles = [bundles[identifier] for _, identifier, *_ in targets(bundle_id) if identifier in bundles]
+    profiles = load_profiles(token, target_bundles)
 
     chosen, failures = {}, []
     for label, identifier, full, ci_name, _ in targets(bundle_id):
