@@ -1,0 +1,61 @@
+name: TestFlight setup
+
+# One click to make uploaded builds installable on your iPhone, with no App Store Connect forms:
+#   - finds (or creates) an internal TestFlight group that receives every build automatically
+#   - adds everyone on your App Store Connect team to it and (re)sends the TestFlight invitation
+#   - fills in Test Information (description, feedback email, website, privacy policy) and the
+#     Beta App Review contact, and sets What to Test for the newest build
+# Safe to run again. Needs the same App Store Connect API key secrets as the deploy workflow
+# and an API key with the Admin or App Manager role.
+on:
+  workflow_dispatch:
+    inputs:
+      testers:
+        description: "Apple ID emails to add, comma separated. Leave empty for everyone on your App Store Connect team."
+        required: false
+        default: ""
+      feedback_email:
+        description: "Email shown to testers and used as the review contact"
+        required: false
+        default: "dmoyes827@gmail.com"
+      contact_phone:
+        description: "Your phone with country code, e.g. +447700900123. Only needed for Beta App Review (external testers)."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight-setup
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Set up TestFlight
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
+          TF_TESTERS: ${{ inputs.testers }}
+          TF_FEEDBACK_EMAIL: ${{ inputs.feedback_email }}
+          TF_CONTACT_PHONE: ${{ inputs.contact_phone }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          export TF_MARKETING_URL="https://${owner}.github.io/${repo}/"
+          export TF_PRIVACY_URL="https://${owner}.github.io/${repo}/privacy/"
+          python3 tools/asc_testflight.py setup --bundle-id "$APP_BUNDLE_ID"
+      - name: Show the result
+        if: always()
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
+        run: python3 tools/asc_testflight.py status --bundle-id "$APP_BUNDLE_ID"

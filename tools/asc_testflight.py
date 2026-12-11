@@ -30,6 +30,10 @@ BETA_DESCRIPTION = (
     "Try Plan my day, voice capture (tap the microphone and say a task), the widgets, and the Live Activity.\n\n"
     "To try every paid feature without paying: More > Developer > Unlock tier."
 )
+REVIEW_NOTES = (
+    "No sign-in is required. Everything works offline. To see the paid features without buying, "
+    "open More > Developer > Unlock tier and choose Pro or Business."
+)
 WHAT_TO_TEST = (
     "Plan my day, voice capture, widgets and the focus Live Activity, clients and invoices (PDF export), "
     "and the paywall. More > Developer > Unlock tier unlocks Pro or Business for testing."
@@ -66,14 +70,10 @@ def can_test_internally(user):
 def pick_testers(users, requested):
     """Which App Store Connect users join the internal group.
 
-    requested is None for the default (the account holder), "all" for everyone who may test,
-    or a list of Apple ID emails."""
+    requested is None (everyone on the team who may test internally) or a list of Apple ID emails."""
     eligible = [user for user in users if can_test_internally(user)]
-    if requested == "all":
-        return eligible, []
     if requested is None:
-        holders = [user for user in eligible if "ACCOUNT_HOLDER" in (user["attributes"].get("roles") or [])]
-        return (holders or eligible[:1]), []
+        return eligible, []
     wanted = {email.lower() for email in requested}
     chosen = [user for user in eligible if (user["attributes"].get("username") or "").lower() in wanted]
     found = {(user["attributes"].get("username") or "").lower() for user in chosen}
@@ -200,47 +200,78 @@ def cmd_status(token, bundle_id):
 # --- setup ------------------------------------------------------------------
 
 def ensure_group(token, report, app_id, name):
+    """The internal group builds go to: the one called name; with no name, any internal group that
+    already receives every build; otherwise a new one."""
     groups = asc.list_all(token, "/v1/apps/%s/betaGroups?limit=200" % app_id)["data"]
-    for group in groups:
-        attrs = group["attributes"]
-        if attrs.get("isInternalGroup") and attrs.get("name") == name:
-            if not attrs.get("hasAccessToAllBuilds"):
-                asc.api(token, "PATCH", "/v1/betaGroups/" + quote(group["id"]), {
-                    "data": {"type": "betaGroups", "id": group["id"], "attributes": {"hasAccessToAllBuilds": True}}})
-                report.add("Group %r: turned on automatic distribution of every build" % name)
-            else:
-                report.add("Group %r already exists" % name)
-            return group
+    internal = [group for group in groups if group["attributes"].get("isInternalGroup")]
+    if name:
+        match = next((group for group in internal if group["attributes"].get("name") == name), None)
+    else:
+        match = next((group for group in internal if group["attributes"].get("hasAccessToAllBuilds")), None)
+    if match:
+        label = match["attributes"].get("name")
+        if match["attributes"].get("hasAccessToAllBuilds"):
+            report.add("Using the existing group %r (every build is added automatically)" % label)
+        else:
+            asc.api(token, "PATCH", "/v1/betaGroups/" + quote(match["id"]), {
+                "data": {"type": "betaGroups", "id": match["id"], "attributes": {"hasAccessToAllBuilds": True}}})
+            report.add("Group %r: every build is now added automatically" % label)
+        return match
+    label = name or GROUP_NAME
     created = asc.api(token, "POST", "/v1/betaGroups", {"data": {
         "type": "betaGroups",
-        "attributes": {"name": name, "isInternalGroup": True, "hasAccessToAllBuilds": True, "feedbackEnabled": True},
+        "attributes": {"name": label, "isInternalGroup": True, "hasAccessToAllBuilds": True, "feedbackEnabled": True},
         "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
-    report.add("Group %r created (internal, every build is added automatically)" % name)
+    report.add("Group %r created (internal, every build is added automatically)" % label)
     return created
 
 
-def add_testers(token, report, group, users):
-    """Add App Store Connect users to the internal group; returns how many are in it afterwards."""
-    members = {t["attributes"].get("email", "").lower()
+def send_invitation(token, report, app_id, tester, email):
+    try:
+        asc.api(token, "POST", "/v1/betaTesterInvitations", {"data": {
+            "type": "betaTesterInvitations",
+            "relationships": {"app": {"data": {"type": "apps", "id": app_id}},
+                              "betaTester": {"data": {"type": "betaTesters", "id": tester["id"]}}}}})
+        report.add("Invitation email sent to %s" % email)
+    except asc.ApiError as error:
+        report.add("::warning::Could not send an invitation to %s: %s" % (email, error))
+
+
+def add_testers(token, report, app_id, group, users):
+    """Put App Store Connect users in the internal group and (re)send the invitation to anyone who has
+    not accepted yet. Returns the testers."""
+    members = {t["attributes"].get("email", "").lower(): t
                for t in asc.list_all(token, "/v1/betaGroups/%s/betaTesters?limit=200" % quote(group["id"]))["data"]}
+    testers = []
     for user in users:
         attrs = user["attributes"]
         email = attrs.get("username") or ""
-        if email.lower() in members:
+        tester = members.get(email.lower())
+        if tester:
             report.add("Tester %s is already in the group" % email)
-            continue
-        existing = asc.list_all(token, "/v1/betaTesters?" + urllib.parse.urlencode({"filter[email]": email, "limit": 5}))["data"]
-        if existing:
-            asc.api(token, "POST", "/v1/betaGroups/%s/relationships/betaTesters" % quote(group["id"]),
-                    {"data": [{"type": "betaTesters", "id": existing[0]["id"]}]})
         else:
-            asc.api(token, "POST", "/v1/betaTesters", {"data": {
-                "type": "betaTesters",
-                "attributes": {"email": email, "firstName": attrs.get("firstName") or "", "lastName": attrs.get("lastName") or ""},
-                "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": group["id"]}]}}}})
-        report.add("Tester %s (%s) added" % (email, person(attrs)))
-        members.add(email.lower())
-    return len(members)
+            existing = asc.list_all(token, "/v1/betaTesters?" + urllib.parse.urlencode({"filter[email]": email, "limit": 5}))["data"]
+            if existing:
+                tester = existing[0]
+                asc.api(token, "POST", "/v1/betaGroups/%s/relationships/betaTesters" % quote(group["id"]),
+                        {"data": [{"type": "betaTesters", "id": tester["id"]}]})
+            else:
+                tester = asc.api(token, "POST", "/v1/betaTesters", {"data": {
+                    "type": "betaTesters",
+                    "attributes": {"email": email, "firstName": attrs.get("firstName") or "", "lastName": attrs.get("lastName") or ""},
+                    "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": group["id"]}]}}}})["data"]
+            report.add("Tester %s (%s) added to the group" % (email, person(attrs)))
+        if (tester.get("attributes", {}).get("state") or "NOT_INVITED") in ("NOT_INVITED", "INVITED"):
+            send_invitation(token, report, app_id, tester, email)
+        testers.append(tester)
+    return testers
+
+
+def newest_valid_build(token, app_id):
+    for build in latest_builds(token, app_id, limit=10).get("data", []):
+        if build["attributes"].get("processingState") == "VALID" and not build["attributes"].get("expired"):
+            return build
+    return None
 
 
 def add_builds(token, report, group, app_id):
@@ -278,13 +309,34 @@ def fill_test_information(token, report, app_id, info):
 
 
 def fill_review_contact(token, report, app_id, contact):
-    attributes = {key: value for key, value in contact.items() if value}
+    attributes = {key: value for key, value in contact.items() if value is not None and value != ""}
     if not attributes:
         return
     detail = asc.api(token, "GET", "/v1/apps/%s/betaAppReviewDetail" % app_id)["data"]
     asc.api(token, "PATCH", "/v1/betaAppReviewDetails/" + quote(detail["id"]),
             {"data": {"type": "betaAppReviewDetails", "id": detail["id"], "attributes": attributes}})
     report.add("Beta App Review contact saved (%s)" % ", ".join(sorted(attributes)))
+
+
+def fill_whats_new(token, report, app_id, text):
+    """'What to Test' for the newest valid build, shown in the TestFlight app."""
+    build = newest_valid_build(token, app_id)
+    if not build:
+        return
+    version = build["attributes"].get("version")
+    existing = asc.list_all(token, "/v1/builds/%s/betaBuildLocalizations?limit=50" % quote(build["id"]))["data"]
+    current = next((item for item in existing if item["attributes"].get("locale") == LOCALE), None)
+    if current and current["attributes"].get("whatsNew") == text:
+        report.add("What to Test is already set for build %s" % version)
+        return
+    if current:
+        asc.api(token, "PATCH", "/v1/betaBuildLocalizations/" + quote(current["id"]),
+                {"data": {"type": "betaBuildLocalizations", "id": current["id"], "attributes": {"whatsNew": text}}})
+    else:
+        asc.api(token, "POST", "/v1/betaBuildLocalizations", {"data": {
+            "type": "betaBuildLocalizations", "attributes": {"locale": LOCALE, "whatsNew": text},
+            "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}})
+    report.add("What to Test saved for build %s" % version)
 
 
 def split_emails(value):
@@ -297,13 +349,13 @@ def cmd_setup(token, bundle_id, options):
     app_id = app["id"]
     report.add("== Setting up TestFlight for %s (%s) ==" % (app["attributes"].get("name"), bundle_id))
 
-    requested = options.get("testers", "").strip()
-    wanted = "all" if requested.lower() == "all" else (split_emails(requested) or None)
-    testers, unknown = pick_testers(list_users(token), wanted)
+    users = list_users(token)
+    testers, unknown = pick_testers(users, split_emails(options.get("testers")) or None)
     for email in unknown:
         report.add("::warning::%s is not an App Store Connect user who can test internally. Add them under Users and Access first." % email)
     if not testers:
         raise asc.ToolError("No App Store Connect user to add as a tester")
+    holder = next((user["attributes"] for user in users if "ACCOUNT_HOLDER" in (user["attributes"].get("roles") or [])), {})
 
     failures = []
 
@@ -315,9 +367,9 @@ def cmd_setup(token, bundle_id, options):
             report.add("::error::%s: %s" % (label, error))
             return None
 
-    group = step("Creating the TestFlight group", ensure_group, token, report, app_id, options.get("group") or GROUP_NAME)
+    group = step("Finding or creating the TestFlight group", ensure_group, token, report, app_id, options.get("group"))
     if group:
-        step("Adding testers", add_testers, token, report, group, testers)
+        step("Adding testers", add_testers, token, report, app_id, group, testers)
         versions = step("Adding builds to the group", add_builds, token, report, group, app_id)
         report.add("Builds in the group: %s" % (", ".join(str(v) for v in versions) if versions else "none yet"))
 
@@ -328,16 +380,19 @@ def cmd_setup(token, bundle_id, options):
         "privacyPolicyUrl": options.get("privacy_url"),
     })
     step("Saving the review contact", fill_review_contact, token, report, app_id, {
-        "contactFirstName": options.get("contact_first_name"),
-        "contactLastName": options.get("contact_last_name"),
+        "contactFirstName": options.get("contact_first_name") or holder.get("firstName"),
+        "contactLastName": options.get("contact_last_name") or holder.get("lastName"),
         "contactEmail": options.get("contact_email") or options.get("feedback_email"),
         "contactPhone": options.get("contact_phone"),
+        "demoAccountRequired": False,
+        "notes": REVIEW_NOTES,
     })
+    step("Saving What to Test", fill_whats_new, token, report, app_id, WHAT_TO_TEST)
 
     report.add("")
     report.add("Testers: " + ", ".join("%s <%s>" % (person(u["attributes"]), u["attributes"].get("username")) for u in testers))
-    report.add("Open the TestFlight app on the iPhone signed in with that Apple ID. DayForge appears within a minute or two;")
-    report.add("if an invitation email arrives, tap View in TestFlight.")
+    report.add("On the iPhone, open the TestFlight app signed in with one of those Apple IDs. DayForge appears within a minute or two;")
+    report.add("if an invitation email arrives, open it and tap View in TestFlight, then Accept and Install.")
     report.save()
     return 1 if failures else 0
 
@@ -358,9 +413,11 @@ def main(argv=None):
 
     setup = commands.add_parser("setup", help="create the internal group, add testers and fill in the test information")
     setup.add_argument("--bundle-id", default=default_bundle)
-    setup.add_argument("--group", default=env("TF_GROUP", GROUP_NAME), help="name of the internal group")
+    setup.add_argument("--group", default=env("TF_GROUP"),
+                       help="name of the internal group (default: reuse the internal group that gets every build, "
+                            "or create %r)" % GROUP_NAME)
     setup.add_argument("--testers", default=env("TF_TESTERS"),
-                       help="Apple ID emails, comma separated, or 'all' (default: the account holder)")
+                       help="Apple ID emails, comma separated (default: everyone on the team who can test)")
     setup.add_argument("--description", default=env("TF_DESCRIPTION"), help="beta app description (default: built in)")
     setup.add_argument("--feedback-email", default=env("TF_FEEDBACK_EMAIL"))
     setup.add_argument("--marketing-url", default=env("TF_MARKETING_URL"))
