@@ -32,9 +32,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
-        run: |
-          export TF_FEEDBACK_EMAIL=dmoyes827@gmail.com
-          export TF_MARKETING_URL=https://dmoyes827-cmyk.github.io/dayforge-ios/
-          export TF_PRIVACY_URL=https://dmoyes827-cmyk.github.io/dayforge-ios/privacy/
-          python3 tools/asc_testflight.py setup --bundle-id "$APP_BUNDLE_ID"
-          python3 tools/asc_testflight.py status --bundle-id "$APP_BUNDLE_ID"
+        run: python3 tools/tf_experiment.py
