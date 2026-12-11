@@ -1,43 +1,76 @@
-import json, os, sys, urllib.parse
+import os, sys, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asc_profiles as asc
 import asc_testflight as tf
 
-EMAIL = os.environ.get("EXP_EMAIL", "dylanmoyes403@gmail.com")
 token = asc.load_token()
 app = tf.find_app(token, os.environ.get("APP_BUNDLE_ID", "com.dmoyes.dayforge"))
 app_id = app["id"]
-groups = asc.list_all(token, "/v1/apps/%s/betaGroups?limit=200" % app_id)["data"]
-internal = next(g for g in groups if g["attributes"].get("isInternalGroup") and g["attributes"].get("hasAccessToAllBuilds"))
-print("internal group:", internal["id"], json.dumps(internal["attributes"]))
+report = asc.Report()
 
-def show(label, fn):
+
+def section(title, function):
+    report.add("")
+    report.add("== %s ==" % title)
     try:
-        result = fn()
-        print("OK  ", label, json.dumps(result)[:600])
-        return True
+        function()
     except asc.ApiError as error:
-        print("FAIL", label, error)
-        return False
+        report.add("!! %s" % error)
 
-q = urllib.parse.urlencode({"filter[email]": EMAIL, "include": "betaGroups,apps", "limit": 5})
-found = asc.api(token, "GET", "/v1/betaTesters?" + q)
-for t in found["data"]:
-    print("tester:", t["id"], json.dumps(t["attributes"]))
-    print("  relationships:", json.dumps({k: [d["id"] for d in (v.get("data") or [])] for k, v in t.get("relationships", {}).items() if isinstance(v.get("data"), list)}))
-for inc in found.get("included", []):
-    print("  included:", inc["type"], inc["id"], json.dumps(inc.get("attributes", {}))[:200])
-if not found["data"]:
-    sys.exit(0)
-tester = found["data"][0]
 
-ok = show("B: POST /betaTesters/{id}/relationships/betaGroups -> internal group",
-          lambda: asc.api(token, "POST", "/v1/betaTesters/%s/relationships/betaGroups" % tester["id"],
-                          {"data": [{"type": "betaGroups", "id": internal["id"]}]}))
-if not ok:
-    show("C: POST /betaTesters with existing email + internal group",
-         lambda: asc.api(token, "POST", "/v1/betaTesters", {"data": {
-             "type": "betaTesters", "attributes": {"email": EMAIL, "firstName": "dylan", "lastName": "moyes"},
-             "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": internal["id"]}]}}}}))
-members = asc.list_all(token, "/v1/betaGroups/%s/betaTesters?limit=200" % internal["id"])["data"]
-print("members now:", [(m["attributes"].get("email"), m["attributes"].get("state")) for m in members])
+def users():
+    for user in asc.list_all(token, "/v1/users?limit=200")["data"]:
+        a = user["attributes"]
+        report.add("- %s  roles=%s  allAppsVisible=%s" % (a.get("username"), a.get("roles"), a.get("allAppsVisible")))
+    for invite in asc.list_all(token, "/v1/userInvitations?limit=200")["data"]:
+        a = invite["attributes"]
+        report.add("- PENDING INVITATION %s  roles=%s  expires=%s" % (a.get("email"), a.get("roles"), a.get("expirationDate")))
+
+
+def builds():
+    query = urllib.parse.urlencode({"filter[app]": app_id, "sort": "-uploadedDate", "limit": 10,
+                                    "include": "preReleaseVersion,buildBetaDetail,betaAppReviewSubmission"})
+    page = asc.api(token, "GET", "/v1/builds?" + query)
+    included = {(i["type"], i["id"]): i.get("attributes", {}) for i in page.get("included", [])}
+    for build in page["data"]:
+        a = build["attributes"]
+        rel = build.get("relationships", {})
+
+        def look(name):
+            ref = (rel.get(name) or {}).get("data")
+            return included.get((ref["type"], ref["id"]), {}) if ref else {}
+
+        detail, review = look("buildBetaDetail"), look("betaAppReviewSubmission")
+        report.add("- build %s  %s  internal=%s  external=%s  betaReview=%s  autoNotify=%s%s" % (
+            a.get("version"), a.get("processingState"), detail.get("internalBuildState"), detail.get("externalBuildState"),
+            review.get("betaReviewState") or "-", detail.get("autoNotifyEnabled"), "  EXPIRED" if a.get("expired") else ""))
+
+
+def groups():
+    for group in asc.list_all(token, "/v1/apps/%s/betaGroups?limit=200" % app_id)["data"]:
+        a = group["attributes"]
+        report.add("- %r id=%s  internal=%s  allBuilds=%s  publicLink=%s  created=%s" % (
+            a.get("name"), group["id"], a.get("isInternalGroup"), a.get("hasAccessToAllBuilds"),
+            a.get("publicLink") if a.get("publicLinkEnabled") else "off", (a.get("createdDate") or "")[:16]))
+        for tester in asc.list_all(token, "/v1/betaGroups/%s/betaTesters?limit=200" % group["id"])["data"]:
+            t = tester["attributes"]
+            report.add("    tester %s  id=%s  state=%s  inviteType=%s" % (t.get("email"), tester["id"], t.get("state"), t.get("inviteType")))
+        versions = sorted(int(b["attributes"].get("version") or 0)
+                          for b in asc.list_all(token, "/v1/betaGroups/%s/builds?limit=200" % group["id"])["data"])
+        report.add("    builds in group: %s" % (versions or "none"))
+
+
+def all_testers():
+    for tester in asc.list_all(token, "/v1/betaTesters?" + urllib.parse.urlencode(
+            {"filter[apps]": app_id, "include": "betaGroups", "limit": 200}))["data"]:
+        t = tester["attributes"]
+        names = [g["id"] for g in (tester["relationships"]["betaGroups"].get("data") or [])]
+        report.add("- %s  id=%s  state=%s  inviteType=%s  groups=%s" % (t.get("email"), tester["id"], t.get("state"), t.get("inviteType"), names))
+
+
+section("App Store Connect users", users)
+section("Builds", builds)
+section("TestFlight groups", groups)
+section("All testers of this app", all_testers)
+section("Test information", lambda: tf.describe_test_information(report, token, app_id))
+report.save()
