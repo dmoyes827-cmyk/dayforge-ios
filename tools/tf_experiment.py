@@ -68,29 +68,47 @@ def all_testers():
         report.add("- %s  id=%s  state=%s  inviteType=%s  groups=%s" % (t.get("email"), tester["id"], t.get("state"), t.get("inviteType"), names))
 
 
-INTERNAL_EMAIL = "lcs.erinm@gmail.com"
+INVITE_EMAIL = "goldingjo19@gmail.com"
 
 
-def add_to_internal_group():
-    """Once the invited address has accepted, put it in the internal TestFlight group and send the TestFlight
-    invitation. Polls for the acceptance first because Apple's user list lags behind it."""
-    for attempt in range(21):
-        testers, _ = tf.pick_testers(tf.list_users(token), [INTERNAL_EMAIL])
-        if testers:
-            break
-        if attempt == 0:
-            report.add("%s has not accepted the App Store Connect invitation yet; waiting for it" % INTERNAL_EMAIL)
-        time.sleep(20)
-    else:
-        report.add("!! %s still has not accepted the invitation; nothing was changed" % INTERNAL_EMAIL)
+def find_invitation(wanted):
+    for invite in asc.list_all(token, "/v1/userInvitations?limit=200")["data"]:
+        if (invite["attributes"].get("email") or "").lower() == wanted:
+            return invite
+    return None
+
+
+def invite_user():
+    """Invite this address to the team (Marketing, this app only). Does nothing if it is already a user
+    or already has a pending invitation."""
+    wanted = INVITE_EMAIL.lower()
+    for user in asc.list_all(token, "/v1/users?limit=200")["data"]:
+        if (user["attributes"].get("username") or "").lower() == wanted:
+            report.add("%s is already on the team: roles=%s (nothing to send)" % (INVITE_EMAIL, user["attributes"].get("roles")))
+            return
+    old = find_invitation(wanted)
+    if old:
+        report.add("A pending invitation already exists (expires %s); nothing to send" % old["attributes"].get("expirationDate"))
         return
-    report.add("%s is on the team: roles=%s" % (INTERNAL_EMAIL, testers[0]["attributes"].get("roles")))
-    group = tf.ensure_group(token, report, app_id, None)
-    tf.add_testers(token, report, app_id, group, testers)
-    time.sleep(15)
+    created = asc.api(token, "POST", "/v1/userInvitations", {"data": {
+        "type": "userInvitations",
+        "attributes": {"email": INVITE_EMAIL, "firstName": "Jo", "lastName": "Golding",
+                       "roles": ["MARKETING"], "allAppsVisible": False},
+        "relationships": {"visibleApps": {"data": [{"type": "apps", "id": app_id}]}}}})["data"]["attributes"]
+    report.add("Invitation sent to %s: roles=%s expires=%s" % (created.get("email"), created.get("roles"), created.get("expirationDate")))
+    # Apple's list endpoints lag a little behind a new invitation, so poll before checking it
+    for _ in range(8):
+        time.sleep(15)
+        invite = find_invitation(wanted)
+        if invite:
+            visible = asc.list_all(token, "/v1/userInvitations/%s/visibleApps" % invite["id"])["data"]
+            report.add("Listed as pending; can see only: %s" % ", ".join(
+                "%s (%s)" % (x["attributes"].get("name"), x["attributes"].get("bundleId")) for x in visible))
+            return
+    report.add("!! the new invitation is not listed yet; check again in a few minutes")
 
 
-section("Add Erin's second email to TestFlight", add_to_internal_group)
+section("Invite goldingjo19", invite_user)
 section("App Store Connect users", users)
 section("Builds", builds)
 section("TestFlight groups", groups)
