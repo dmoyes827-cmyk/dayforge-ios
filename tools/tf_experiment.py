@@ -1,4 +1,4 @@
-import os, sys, urllib.parse
+import os, sys, time, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asc_profiles as asc
 import asc_testflight as tf
@@ -68,6 +68,47 @@ def all_testers():
         report.add("- %s  id=%s  state=%s  inviteType=%s  groups=%s" % (t.get("email"), tester["id"], t.get("state"), t.get("inviteType"), names))
 
 
+INVITE_EMAIL = "lcs.erinm@gmail.com"
+
+
+def find_invitation(wanted):
+    for invite in asc.list_all(token, "/v1/userInvitations?limit=200")["data"]:
+        if (invite["attributes"].get("email") or "").lower() == wanted:
+            return invite
+    return None
+
+
+def invite_second_email():
+    """Invite Erin's second address to the team (Marketing, this app only). Does nothing if that address
+    is already a user or already has a pending invitation."""
+    wanted = INVITE_EMAIL.lower()
+    for user in asc.list_all(token, "/v1/users?limit=200")["data"]:
+        if (user["attributes"].get("username") or "").lower() == wanted:
+            report.add("%s is already on the team: roles=%s (nothing to send)" % (INVITE_EMAIL, user["attributes"].get("roles")))
+            return
+    old = find_invitation(wanted)
+    if old:
+        report.add("A pending invitation already exists (expires %s); nothing to send" % old["attributes"].get("expirationDate"))
+        return
+    created = asc.api(token, "POST", "/v1/userInvitations", {"data": {
+        "type": "userInvitations",
+        "attributes": {"email": INVITE_EMAIL, "firstName": "Erin", "lastName": "Moyes",
+                       "roles": ["MARKETING"], "allAppsVisible": False},
+        "relationships": {"visibleApps": {"data": [{"type": "apps", "id": app_id}]}}}})["data"]["attributes"]
+    report.add("Invitation sent to %s: roles=%s expires=%s" % (created.get("email"), created.get("roles"), created.get("expirationDate")))
+    # Apple's list endpoints lag a little behind a new invitation, so poll before checking it
+    for _ in range(8):
+        time.sleep(15)
+        invite = find_invitation(wanted)
+        if invite:
+            visible = asc.list_all(token, "/v1/userInvitations/%s/visibleApps" % invite["id"])["data"]
+            report.add("Listed as pending; can see only: %s" % ", ".join(
+                "%s (%s)" % (x["attributes"].get("name"), x["attributes"].get("bundleId")) for x in visible))
+            return
+    report.add("!! the new invitation is not listed yet; check again in a few minutes")
+
+
+section("Invite Erin's second email", invite_second_email)
 section("App Store Connect users", users)
 section("Builds", builds)
 section("TestFlight groups", groups)
