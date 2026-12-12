@@ -68,47 +68,39 @@ def all_testers():
         report.add("- %s  id=%s  state=%s  inviteType=%s  groups=%s" % (t.get("email"), tester["id"], t.get("state"), t.get("inviteType"), names))
 
 
-INVITE_EMAIL = "goldingjo19@gmail.com"
+WAIT_FOR = ["lcs.erinm@gmail.com", "goldingjo19@gmail.com"]
 
 
-def find_invitation(wanted):
-    for invite in asc.list_all(token, "/v1/userInvitations?limit=200")["data"]:
-        if (invite["attributes"].get("email") or "").lower() == wanted:
-            return invite
-    return None
+def add_after_accept():
+    """Add each address to the internal TestFlight group (and send its TestFlight invitation) once it has
+    accepted the team invitation. Polls because Apple's user list lags behind acceptance, and leaves anyone
+    who is already in the group alone so nobody gets a second invitation."""
+    group = tf.ensure_group(token, report, app_id, None)
+    pending = list(WAIT_FOR)
+    for attempt in range(21):
+        members = {(t["attributes"].get("email") or "").lower() for t in asc.list_all(
+            token, "/v1/betaGroups/%s/betaTesters?limit=200" % tf.quote(group["id"]))["data"]}
+        for email in [e for e in pending if e.lower() in members]:
+            report.add("%s is already a tester in the group; leaving it alone" % email)
+            pending.remove(email)
+        accepted, _ = tf.pick_testers(tf.list_users(token), pending) if pending else ([], [])
+        if accepted:
+            for user in accepted:
+                report.add("%s is on the team: roles=%s" % (user["attributes"].get("username"), user["attributes"].get("roles")))
+            tf.add_testers(token, report, app_id, group, accepted)
+            done = {(u["attributes"].get("username") or "").lower() for u in accepted}
+            pending = [e for e in pending if e.lower() not in done]
+        if not pending:
+            break
+        if attempt == 0:
+            report.add("Waiting for %s to accept the invitation" % ", ".join(pending))
+        time.sleep(20)
+    if pending:
+        report.add("!! still waiting for %s; nothing was changed for them" % ", ".join(pending))
+    time.sleep(15)
 
 
-def invite_user():
-    """Invite this address to the team (Marketing, this app only). Does nothing if it is already a user
-    or already has a pending invitation."""
-    wanted = INVITE_EMAIL.lower()
-    for user in asc.list_all(token, "/v1/users?limit=200")["data"]:
-        if (user["attributes"].get("username") or "").lower() == wanted:
-            report.add("%s is already on the team: roles=%s (nothing to send)" % (INVITE_EMAIL, user["attributes"].get("roles")))
-            return
-    old = find_invitation(wanted)
-    if old:
-        report.add("A pending invitation already exists (expires %s); nothing to send" % old["attributes"].get("expirationDate"))
-        return
-    created = asc.api(token, "POST", "/v1/userInvitations", {"data": {
-        "type": "userInvitations",
-        "attributes": {"email": INVITE_EMAIL, "firstName": "Jo", "lastName": "Golding",
-                       "roles": ["MARKETING"], "allAppsVisible": False},
-        "relationships": {"visibleApps": {"data": [{"type": "apps", "id": app_id}]}}}})["data"]["attributes"]
-    report.add("Invitation sent to %s: roles=%s expires=%s" % (created.get("email"), created.get("roles"), created.get("expirationDate")))
-    # Apple's list endpoints lag a little behind a new invitation, so poll before checking it
-    for _ in range(8):
-        time.sleep(15)
-        invite = find_invitation(wanted)
-        if invite:
-            visible = asc.list_all(token, "/v1/userInvitations/%s/visibleApps" % invite["id"])["data"]
-            report.add("Listed as pending; can see only: %s" % ", ".join(
-                "%s (%s)" % (x["attributes"].get("name"), x["attributes"].get("bundleId")) for x in visible))
-            return
-    report.add("!! the new invitation is not listed yet; check again in a few minutes")
-
-
-section("Invite goldingjo19", invite_user)
+section("Add accepted testers to TestFlight", add_after_accept)
 section("App Store Connect users", users)
 section("Builds", builds)
 section("TestFlight groups", groups)
