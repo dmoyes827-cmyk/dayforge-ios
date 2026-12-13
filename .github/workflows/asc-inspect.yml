@@ -32,4 +32,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID || 'com.dmoyes.dayforge' }}
-        run: python3 tools/tf_experiment.py
+        run: python3 tools/asc_testflight.py status --bundle-id "$APP_BUNDLE_ID"
