@@ -88,8 +88,8 @@ struct SettingsView: View {
 
                 Section("About") {
                     Button("Restore purchases") { Task { await store.restore() } }
-                    Link("Privacy policy", destination: URL(string: "https://github.com/dmoyes827-cmyk/dayforge-ios/blob/main/docs/privacy-policy.md")!)
-                    Link("Support", destination: URL(string: "https://github.com/dmoyes827-cmyk/dayforge-ios/blob/main/docs/support.md")!)
+                    Link("Privacy policy", destination: AppLinks.privacy)
+                    Link("Support", destination: AppLinks.support)
                     LabeledContent("Version", value: version)
                 }
             }

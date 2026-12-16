@@ -313,6 +313,11 @@ def fill_review_contact(token, report, app_id, contact):
     if not attributes:
         return
     detail = asc.api(token, "GET", "/v1/apps/%s/betaAppReviewDetail" % app_id)["data"]
+    if not (attributes.get("contactPhone") or detail["attributes"].get("contactPhone")):
+        # App Store Connect rejects the update while no phone number is on file
+        report.add("::warning::Beta App Review contact not saved: no phone number yet. "
+                   "Run this workflow again with contact_phone (only external testers need it).")
+        return
     asc.api(token, "PATCH", "/v1/betaAppReviewDetails/" + quote(detail["id"]),
             {"data": {"type": "betaAppReviewDetails", "id": detail["id"], "attributes": attributes}})
     report.add("Beta App Review contact saved (%s)" % ", ".join(sorted(attributes)))

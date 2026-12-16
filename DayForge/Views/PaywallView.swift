@@ -349,8 +349,8 @@ struct PaywallView: View {
             Text("Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Manage or cancel any time in your Apple ID settings. Payment is charged to your Apple ID.")
                 .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
             HStack(spacing: 16) {
-                Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                Link("Privacy Policy", destination: URL(string: "https://github.com/dmoyes827-cmyk/dayforge-ios/blob/main/docs/privacy-policy.md")!)
+                Link("Terms of Use", destination: AppLinks.terms)
+                Link("Privacy Policy", destination: AppLinks.privacy)
             }
             .font(.caption.weight(.semibold))
         }

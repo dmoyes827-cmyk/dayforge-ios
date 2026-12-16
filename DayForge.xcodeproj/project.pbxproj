@@ -41,6 +41,7 @@
 		CA15467D4BEAB5599F942F79 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7362D553603131C9BEF697A9 /* PaywallView.swift */; };
 		CAD2E58743D325BD6F449900 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B9CA03A8317253260DE366B /* TasksView.swift */; };
 		D2EFDDB82635977EC87BDEBC /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FDE17F669B6B03A5B86DA2 /* Models.swift */; };
+		D375FB8B49E9B54E36395BA1 /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB088A26B75783310EE1BE96 /* AppLinks.swift */; };
 		D612A997FA4A4FFBC1D6DB65 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689961854D5B7CC66728C66E /* Components.swift */; };
 		D7B458D6D5544F0C1C133B7A /* DayForgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBF9FBB61891BA3F4DE0868 /* DayForgeApp.swift */; };
 		E0C6D469AA4A3E9BD6620497 /* VoiceParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A319BAFEA501924508494A /* VoiceParser.swift */; };
@@ -122,6 +123,7 @@
 		F2D659DEF682ADC3A3938EA2 /* Briefing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Briefing.swift; sourceTree = "<group>"; };
 		F3168CF39F353A39780DA7F0 /* DayForgeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DayForgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F812BDB3DE03EC9CDDBC2EE2 /* FocusActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityAttributes.swift; sourceTree = "<group>"; };
+		FB088A26B75783310EE1BE96 /* AppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLinks.swift; sourceTree = "<group>"; };
 		FE2338921DE849495D97F9F0 /* DayForgeIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayForgeIntents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -200,6 +202,7 @@
 		A2723B8D8469551A09BAF30B /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				FB088A26B75783310EE1BE96 /* AppLinks.swift */,
 				F2D659DEF682ADC3A3938EA2 /* Briefing.swift */,
 				C9012B827B37975429153278 /* DayPlanner.swift */,
 				89A647F5A97C49C4AD87326E /* Entitlements.swift */,
@@ -396,6 +399,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D375FB8B49E9B54E36395BA1 /* AppLinks.swift in Sources */,
 				55627D7A50E9085989CE7DB4 /* Briefing.swift in Sources */,
 				C9FB2CF98EC195720FF06603 /* CalendarService.swift in Sources */,
 				F8FE7E92627F62466A853B44 /* ClientsView.swift in Sources */,

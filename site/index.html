@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DayForge: Daily Planner for small businesses</title>
+  <meta name="description" content="DayForge brings your calendar, tasks, client follow-ups and invoices onto one Today screen and plans the day around your meetings. For iPhone.">
+  <meta name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0c16" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="wrap">
+    <header class="site-header">
+      <a class="brand" href="./"><img src="icon.png" alt="" width="40" height="40">DayForge</a>
+      <nav class="nav" aria-label="Site">
+        <a href="privacy/">Privacy</a>
+        <a href="support/">Support</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div>
+        <h1>Your whole day, one screen.</h1>
+        <p class="lede">DayForge brings your calendar, tasks, client follow-ups and unpaid invoices together, then plans the day around your meetings. Built for small businesses.</p>
+        <ul class="facts">
+          <li>iPhone, iOS 17 or later</li>
+          <li>Free to start</li>
+          <li>Private by design</li>
+        </ul>
+        <!-- After release: add the App Store link or badge here. -->
+      </div>
+
+      <figure class="today">
+        <figcaption class="today-head"><strong>Today</strong><span>Example day</span></figcaption>
+        <ol class="day">
+          <li class="slot cal" style="--at:0;--len:1"><time>9:00</time><span>Team standup</span></li>
+          <li class="slot plan" style="--at:1;--len:2;--i:0"><time>9:30</time><span><span class="sr">Planned: </span>Draft the Acme quote</span></li>
+          <li class="slot plan" style="--at:3;--len:1;--i:1"><time>10:30</time><span><span class="sr">Planned: </span>Call Sam back</span></li>
+          <li class="slot cal" style="--at:4;--len:2"><time>11:00</time><span>Acme kickoff call</span></li>
+          <li class="slot cal" style="--at:6;--len:1"><time>12:00</time><span>Lunch</span></li>
+          <li class="slot plan" style="--at:7;--len:1;--i:2"><time>12:30</time><span><span class="sr">Planned: </span>Send invoice 1042</span></li>
+          <li class="slot plan" style="--at:8;--len:1;--i:3"><time>1:00</time><span><span class="sr">Planned: </span>Prep for the site visit</span></li>
+          <li class="slot cal" style="--at:9;--len:3"><time>1:30</time><span>Site visit, Harbour St</span></li>
+          <li class="slot plan" style="--at:12;--len:1;--i:4"><time>3:00</time><span><span class="sr">Planned: </span>Follow up with Priya</span></li>
+          <li class="slot plan" style="--at:13;--len:1;--i:5"><time>3:30</time><span><span class="sr">Planned: </span>Chase invoice 1038</span></li>
+        </ol>
+        <ul class="key" aria-hidden="true">
+          <li>From your calendar</li>
+          <li class="plan">Planned by DayForge</li>
+        </ul>
+        <p class="note">Example data. In the app, this comes from your own calendar and tasks.</p>
+      </figure>
+    </section>
+
+    <section class="band" id="voice">
+      <div class="wrap split">
+        <div>
+          <h2>Say it once.</h2>
+          <p class="muted">Tap the mic and talk. DayForge turns what you said into tasks, client follow-ups and invoice drafts. Review, tap, done.</p>
+        </div>
+        <div>
+          <p class="say"><span class="sr">You say: </span>&ldquo;Call Sam tomorrow 3pm, invoice Acme 450 dollars, follow up with Priya Friday.&rdquo;</p>
+          <ul class="parsed" aria-label="What DayForge creates">
+            <li><b>Task</b><span>Call Sam<small>Tomorrow, 3:00 pm</small></span></li>
+            <li><b>Invoice draft</b><span>Acme<small>$450.00</small></span></li>
+            <li><b>Follow-up</b><span>Priya<small>Friday</small></span></li>
+          </ul>
+          <p class="caption">Example. Speech recognition runs on your device when your iPhone supports it. Voice capture is part of Pro.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band tint" id="glance">
+      <div class="wrap split">
+        <div><h2>Always in view.</h2></div>
+        <dl class="points">
+          <div>
+            <dt>Widgets</dt>
+            <dd>Home Screen and Lock Screen widgets show your next move without opening the app.</dd>
+          </div>
+          <div>
+            <dt>Live Activity</dt>
+            <dd>Start a focus block and see it on the Lock Screen and in the Dynamic Island.</dd>
+          </div>
+          <div>
+            <dt>Siri and Shortcuts</dt>
+            <dd>Say &ldquo;Add a task in DayForge&rdquo; or ask &ldquo;What&rsquo;s next in DayForge&rdquo;. Both also appear in the Shortcuts app.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band" id="clients">
+      <div class="wrap split">
+        <div><h2>Never let a client go cold. Get paid.</h2></div>
+        <div>
+          <p>Set a check-in rhythm for each client and DayForge shows you who is due on Today. Create invoices, export a polished PDF and keep track of what is still unpaid.</p>
+          <p class="muted">Client follow-ups, invoices and plan sharing are part of Business.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band tint" id="private">
+      <div class="wrap split">
+        <div><h2>Private by design.</h2></div>
+        <div>
+          <p>Your tasks, clients and invoices stay on your device and in your own iCloud. There are no accounts, no ads and no tracking, and day planning runs on your device.</p>
+          <p><a href="privacy/">Read the privacy policy</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="plans">
+      <div class="wrap">
+        <h2>Free to start. Grow when you need to.</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Free</th><th scope="col">Pro</th><th scope="col">Business</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Today screen with calendar and tasks</th><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">Unlimited active tasks</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">AI day planning</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">Voice capture</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">Widgets and Live Activities</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">Add your plan to your calendar</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">Client follow-ups</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">Invoices with PDF export</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+              <tr><th scope="row">Share the plan with your team</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td><td><span class="yes" aria-hidden="true">&#10003;</span><span class="sr">Included</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fineprint">Free includes up to 15 active tasks at a time. Pro and Business are auto-renewing subscriptions, priced in your local currency in the app. Subscriptions renew unless cancelled at least 24 hours before the period ends, and you manage them in your Apple ID settings. Optional one-time add-ons: Theme Pack, Invoice Templates and AI Boost.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 DayForge</p>
+      <nav aria-label="Footer">
+        <a href="privacy/">Privacy policy</a>
+        <a href="support/">Support</a>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
