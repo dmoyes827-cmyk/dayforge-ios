@@ -3,6 +3,19 @@ name: TestFlight Deploy
 on:
   push:
     branches: [main]
+    # These don't change the app, so they shouldn't spend a TestFlight build number.
+    paths-ignore:
+      - "site/**"
+      - "docs/**"
+      - "tests/**"
+      - "**/*.md"
+      - ".revyl/**"
+      - "tools/asc_testflight.py"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/asc-inspect.yml"
+      - ".github/workflows/check-signing.yml"
+      - ".github/workflows/testflight-setup.yml"
   workflow_dispatch:
 
 concurrency:

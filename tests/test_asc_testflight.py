@@ -281,27 +281,35 @@ class TestInformationTests(SetupTestCase):
             "locale": "en-US", "description": tf.BETA_DESCRIPTION, "feedbackEmail": "me@example.com",
             "privacyPolicyUrl": "https://example.com/privacy/", "marketingUrl": "https://example.com/"})
 
-    def test_review_contact_defaults_to_the_account_holder_and_skips_a_missing_phone(self):
+    def test_review_contact_defaults_to_the_account_holder_and_keeps_the_stored_phone(self):
         self.fake.add_group("1", automatic=True)
+        self.fake.review_detail["attributes"].update(contactPhone="+61400000000", demoAccountRequired=True)
         self.run_setup(feedback_email="me@example.com")
         attributes = self.fake.review_detail["attributes"]
         self.assertEqual((attributes["contactFirstName"], attributes["contactLastName"]), ("Ada", "Owner"))
         self.assertEqual(attributes["contactEmail"], "me@example.com")
         self.assertIs(attributes["demoAccountRequired"], False)
         self.assertEqual(attributes["notes"], tf.REVIEW_NOTES)
-        self.assertNotIn("contactPhone", attributes)
+        self.assertEqual(attributes["contactPhone"], "+61400000000")
 
     def test_phone_is_saved_when_given(self):
         self.fake.add_group("1", automatic=True)
         self.run_setup(contact_phone="+447700900123")
         self.assertEqual(self.fake.review_detail["attributes"]["contactPhone"], "+447700900123")
 
+    def test_without_any_phone_the_contact_is_skipped_with_a_warning_not_an_error(self):
+        self.fake.add_group("1", automatic=True)
+        code, output = self.run_setup(feedback_email="me@example.com")
+        self.assertEqual(code, 0)
+        self.assertIn("::warning::Beta App Review contact not saved", output)
+        self.assertEqual(self.fake.review_detail["attributes"], {})
+
 
 class FailureTests(SetupTestCase):
     def test_one_refused_step_does_not_stop_the_others(self):
         self.fake.add_group("1", automatic=True)
         self.fake.refuse = ["betaAppLocalizations"]
-        code, output = self.run_setup(feedback_email="me@example.com")
+        code, output = self.run_setup(feedback_email="me@example.com", contact_phone="+447700900123")
         self.assertEqual(code, 1)
         self.assertIn("::error::Saving the test information", output)
         self.assertIn("Beta App Review contact saved", output)
@@ -336,6 +344,11 @@ class WorkflowTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/asc-inspect.yml").read_text()
         self.assertIn("asc_testflight.py status", workflow)
         self.assertNotIn("asc_testflight.py setup", workflow)
+
+    def test_listing_quotes_the_test_information_the_tool_saves(self):
+        listing = (ROOT / "docs/app-store-listing.md").read_text()
+        for text in (tf.BETA_DESCRIPTION, tf.REVIEW_NOTES, tf.WHAT_TO_TEST):
+            self.assertIn(text, listing)
 
 
 if __name__ == "__main__":

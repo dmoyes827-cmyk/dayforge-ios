@@ -18,8 +18,10 @@ Stack: SwiftUI, SwiftData (+ CloudKit when signed in to iCloud), StoreKit 2, Eve
 | `DayForgeWidgets/` | Widget + Live Activity extension |
 | `Shared/` | Code shared by app and widgets |
 | `DayForgeTests/` | XCTest unit tests |
-| `tests/` | Python checks for the config and workflow |
-| `docs/` | App Store listing, privacy policy, support page, screenshot plan |
+| `tests/` | Python checks for the config, workflows, site links and TestFlight tooling |
+| `tools/` | Pipeline helpers: signing profiles, TestFlight setup, icon generator |
+| `site/` | Public website (home, privacy policy, support) published to GitHub Pages |
+| `docs/` | App Store listing and every field to fill in, screenshot plan |
 
 ## Testing Pro / Business without paying
 
@@ -51,7 +53,7 @@ Repository **secrets**:
 | `APPLE_PROVISIONING_PROFILE_BASE64` | *Optional fallback.* App Store profile for `com.dmoyes.dayforge`, base64 |
 | `APPLE_WIDGET_PROVISIONING_PROFILE_BASE64` | *Optional fallback.* App Store profile for `com.dmoyes.dayforge.widgets`, base64 |
 
-If a required secret is missing, the TestFlight workflow skips with a warning instead of failing. Pushes to `main` upload a build; `ci.yml` builds and tests every PR on a simulator.
+If a required secret is missing, the TestFlight workflow skips with a warning instead of failing. Pushes to `main` upload a build, except pushes that only touch the site, docs, tests or tooling (see `paths-ignore` in `testflight-deploy.yml`), so those don't spend a build number. `ci.yml` builds and tests every PR on a simulator.
 
 ### Provisioning profiles are fetched automatically
 
@@ -67,6 +69,31 @@ Repository variables `DEPLOY_RUNNER` (deploys) and `CI_RUNNER` (the PR build and
 - On the app ID enable **iCloud (CloudKit)** with container `iCloud.com.dmoyes.dayforge`, **App Groups** `group.com.dmoyes.dayforge`, and **Push Notifications**.
 - **Widget data:** also tick `group.com.dmoyes.dayforge` under App Groups on the widget ID `com.dmoyes.dayforge.widgets` (Identifiers > that ID > App Groups > Configure). Until then the widget builds and installs but has its own empty group, so it cannot show the app's data. The next deploy picks up the change by itself (the old widget profile goes invalid and a new one is created); no secret needs to change.
 - Subscription group "DayForge Plans" and products: `com.dayforge.pro.monthly`, `com.dayforge.pro.yearly`, `com.dayforge.business.monthly`, `com.dayforge.addon.themes`, `com.dayforge.addon.templates`, `com.dayforge.addon.aiboost10`.
+
+## Public website
+
+`site/` holds the home page, privacy policy and support page. The **Deploy site** workflow publishes it to GitHub Pages whenever `site/` changes on `main` (GitHub Pages must have its source set to GitHub Actions), and you can run it by hand from the Actions tab.
+
+| Page | URL |
+|---|---|
+| Home (Marketing URL) | https://dmoyes827-cmyk.github.io/dayforge-ios/ |
+| Privacy Policy URL | https://dmoyes827-cmyk.github.io/dayforge-ios/privacy/ |
+| Support URL | https://dmoyes827-cmyk.github.io/dayforge-ios/support/ |
+
+The repository is private but these pages are public, which App Review needs. The app links to them from `DayForge/Core/AppLinks.swift`, and a test fails if any link points at a page missing from `site/`. The contact address on the pages is `dmoyes827@gmail.com`. After release, add the App Store link to `site/index.html`.
+
+## TestFlight on your iPhone
+
+Run **TestFlight setup** from the Actions tab. It creates an internal group that receives every build, adds everyone on your App Store Connect team, re-sends the invitation and fills in Test Information. Then, on the iPhone (iOS 17 or later), open the TestFlight app signed in with the invited Apple ID, tap **Accept** and then **Install**. **Inspect Apple account** lists the builds, groups and testers: a tester shows `INVITED` until they accept. People outside your team need external testing and Beta App Review (about a day for the first build).
+
+## Before you submit for App Review
+
+- [ ] The widget App Group is ticked on `com.dmoyes.dayforge.widgets` (see Apple Developer setup) and a build was deployed afterwards.
+- [ ] The **Paid Apps** agreement, tax and bank details are Active (Agreements, Tax and Banking).
+- [ ] The three public pages above open in a browser.
+- [ ] The subscription group and the six products exist, each with a review screenshot, and are attached to version 1.0.
+- [ ] Every field in `docs/app-store-listing.md` is filled in, including App Privacy and the EU trader status.
+- [ ] The 6.9" iPhone screenshots are uploaded and the newest build is selected on the version page.
 
 ## Regenerating the project and icon
 
